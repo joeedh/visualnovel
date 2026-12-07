@@ -7,6 +7,7 @@ import {
   applyStyleAction,
   bubbleNamesAction,
   builtinSkillAction,
+  followStyle,
   imageModelAction,
   imageModelRows,
   reloadAction,
@@ -54,7 +55,7 @@ export class ProjectEditor extends VnEditor {
   private applyBtn!: Button;
 
   private view: ProjectView | undefined;
-  /** True once the box was typed into, so a background refetch stops overwriting the draft. */
+  /** True once the box was typed into, so a re-read of the file stops overwriting the box. */
   private dirty = false;
   /** True once this pane has fetched the model listings on its own; the button is the retry. */
   private listedOnce = false;
@@ -80,7 +81,10 @@ export class ProjectEditor extends VnEditor {
     redrawing('project', 'reload').act(
       bar.button(reload.label, () => {}),
       reload,
-      () => void this.load(),
+      () => {
+        this.dirty = false;
+        void this.load();
+      },
     );
     bar.flushUpdate();
 
@@ -125,11 +129,8 @@ export class ProjectEditor extends VnEditor {
     this.appendSurface(this.surface);
 
     // Opening another workspace, importing, or an undo of this pane's own write all move the file
-    // under the pane. A draft the author has not applied does not follow the file, and applying it
-    // later earns either the "already says that" answer or the real refusal.
-    const refollow = (): void => {
-      if (!this.dirty) void this.load();
-    };
+    // under the pane
+    const refollow = (): void => void this.load();
     this.watch(() => onInvalidate(refollow), refollow);
     // Every read of the file lands here, this pane's own included, so a refreshed model list
     // drawn for the node pickers redraws this pane's picker too.
@@ -147,11 +148,14 @@ export class ProjectEditor extends VnEditor {
     await refreshProjectView();
   }
 
-  /** Show what the shell read, unless the box holds a draft the author has not applied. */
+  /** Shows what the shell read. An unapplied art-style draft stays in its box. */
   private follow(view: ProjectView | undefined): void {
-    if (this.dirty) return;
+    const draft = { text: this.styleBox.value, dirty: this.dirty };
+    const next = followStyle(draft, this.view, view);
+    this.dirty = next.dirty;
     this.view = view;
-    this.styleBox.value = view?.artStyle ?? '';
+    // Assigning an unchanged value would still move the caret to the end
+    if (this.styleBox.value !== next.text) this.styleBox.value = next.text;
     this.note(view === undefined ? 'No project is open.' : '', view === undefined);
     this.paint();
     // A catalog with no text listing predates the text pickers, or was never fetched: list once,

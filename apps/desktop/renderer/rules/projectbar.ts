@@ -104,6 +104,33 @@ export function toggledVisionModels(visionModels: readonly string[], id: string)
   return visionModels.includes(id) ? visionModels.filter((m) => m !== id) : [...visionModels, id];
 }
 
+/** What the art-style box holds, and whether `project.yaml` has yet to receive it. */
+export interface StyleDraft {
+  text: string;
+  dirty: boolean;
+}
+
+/** The parts of a project view the art-style box depends on. */
+export interface StyleSource {
+  root: string;
+  artStyle: string;
+}
+
+/**
+ * Decides what the box shows after `project.yaml` is re-read. A draft survives a re-read of the
+ * project it was typed against, and is dropped once the file says the same or another project is
+ * read. `held` is the view the draft was typed against.
+ */
+export function followStyle(
+  draft: StyleDraft,
+  held: StyleSource | undefined,
+  read: StyleSource | undefined,
+): StyleDraft {
+  const kept =
+    draft.dirty && read !== undefined && read.root === held?.root && read.artStyle !== draft.text;
+  return kept ? draft : { text: read?.artStyle ?? '', dirty: false };
+}
+
 /**
  * Write the art style back to `project.yaml`. `project.setArtStyle` is `confirm: true`, so the
  * author is asked before the file moves. The style itself is typed into the box the pane's body

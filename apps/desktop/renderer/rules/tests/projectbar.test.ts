@@ -6,6 +6,7 @@ import {
   shotFormLabel,
   builtinSkillAction,
   controls,
+  followStyle,
   imageModelAction,
   imageModelRows,
   reloadAction,
@@ -24,6 +25,34 @@ const CATALOG: BuiltinSkillView[] = [
   { id: 'full-production', name: 'Full production', description: 'Premise to VN.', enabled: false },
   { id: 'new-character', name: 'New character', description: 'Add a character.', enabled: true },
 ];
+
+describe('followStyle', () => {
+  const held = { root: '/a', artStyle: '' };
+  const draft = { text: 'soft anime', dirty: true };
+
+  it('keeps an unapplied draft when the same project is read again', () => {
+    expect(followStyle(draft, held, { ...held })).toEqual(draft);
+  });
+
+  it('takes the file once it says what the draft says', () => {
+    const read = { root: '/a', artStyle: 'soft anime' };
+    expect(followStyle(draft, held, read)).toEqual({ text: 'soft anime', dirty: false });
+  });
+
+  it('drops a draft typed against another project, or against none', () => {
+    const other = { root: '/b', artStyle: 'ink' };
+    expect(followStyle(draft, held, other)).toEqual({ text: 'ink', dirty: false });
+    expect(followStyle(draft, held, undefined)).toEqual({ text: '', dirty: false });
+  });
+
+  it('follows the file when nothing was typed', () => {
+    const read = { root: '/a', artStyle: 'ink' };
+    expect(followStyle({ text: '', dirty: false }, held, read)).toEqual({
+      text : 'ink',
+      dirty: false,
+    });
+  });
+});
 
 describe('builtinSkillAction', () => {
   it('offers the list the file will hold, with this skill flipped, in catalog order', () => {
