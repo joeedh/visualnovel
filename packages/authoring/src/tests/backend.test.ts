@@ -76,6 +76,19 @@ describe('NativeAgentBackend', () => {
     expect(tools[1]!.parameters).toEqual({ type: 'object', additionalProperties: true });
   });
 
+  it('passes the step’s output allowance through and reports where a reply was cut off', async () => {
+    const chat = convoChat({ toolCalls: [], cutOffAt: 20_000 });
+    const backend = new NativeAgentBackend(chat);
+
+    const turn = await backend.next('sys', MESSAGES, TOOLS, { maxOutput: 20_000 });
+    expect(chat.calls[0]!.req.maxOutput).toBe(20_000);
+    expect(turn.cutOffAt).toBe(20_000);
+    expect(turn.final).toBe('');
+
+    await backend.next('sys', MESSAGES, TOOLS);
+    expect('maxOutput' in chat.calls[1]!.req).toBe(false);
+  });
+
   it('sends a tool’s real schema, drops the signature append, and stays byte-stable', async () => {
     const shape = z
       .object({

@@ -14,17 +14,18 @@ import {
   type Route,
 } from '@vn/types';
 import { ProviderError } from '@vn/util';
-import type {
-  ChatBackend,
-  ChatConvoReply,
-  ChatConvoRequest,
-  ChatReply,
-  ChatRequest,
-  ChatToolReply,
-  ChatTurn,
-  TokenUsage,
-  ToolCall,
-  ToolSchema,
+import {
+  outputLimit,
+  type ChatBackend,
+  type ChatConvoReply,
+  type ChatConvoRequest,
+  type ChatReply,
+  type ChatRequest,
+  type ChatToolReply,
+  type ChatTurn,
+  type TokenUsage,
+  type ToolCall,
+  type ToolSchema,
 } from '../backend.js';
 import { captureRequest, type Capture } from './capture.js';
 import { CACHE_TTL_MS } from './convo-request.js';
@@ -33,8 +34,9 @@ import { callWithRetry } from './transient.js';
 
 export const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-// Room for the answer. Reasoning gets more because OpenRouter requires `max_tokens` above the
-// budget it derives from the effort
+// Room for a single-shot answer. Reasoning gets more because OpenRouter requires `max_tokens`
+// above the budget it derives from the effort. A conversation call sizes its own from the
+// request's `maxOutput`
 const MAX_TOKENS = 10_000;
 const MAX_TOKENS_THINKING = 16_000;
 
@@ -249,6 +251,13 @@ function readReply(
   return { text, toolCalls, message };
 }
 
+/** The normalized `finish_reason` of a reply's first choice; `length` means the output limit. */
+function finishReason(res: unknown): unknown {
+  const choice = (res as { choices?: unknown[] } | null)?.choices?.[0] as
+    { finish_reason?: unknown } | undefined;
+  return choice?.finish_reason;
+}
+
 /** Whether a refusal was OpenRouter rejecting the `reasoning.effort` the request carried. */
 function refusedEffort(err: unknown, body: Record<string, unknown>): boolean {
   const reasoning = body.reasoning as { effort?: unknown } | undefined;
@@ -282,19 +291,25 @@ export function createOpenRouterChat(
   const estimated = route.native === 'gemini';
   let effortRefused = false;
 
-  const tuning = (): Record<string, unknown> => {
+  const tuning = (limit?: number): Record<string, unknown> => {
     const choice = resolveEffort(nativeId, opts.effort ?? DEFAULT_EFFORT);
-    if (!choice) return { max_tokens: MAX_TOKENS };
-    if (choice === 'none') return { max_tokens: MAX_TOKENS, reasoning: { enabled: false } };
-    if (effortRefused) return { max_tokens: MAX_TOKENS_THINKING, reasoning: { enabled: true } };
-    return { max_tokens: MAX_TOKENS_THINKING, reasoning: { effort: choice } };
+    if (!choice) return { max_tokens: limit ?? MAX_TOKENS };
+    if (choice === 'none')
+      return { max_tokens: limit ?? MAX_TOKENS, reasoning: { enabled: false } };
+    const max_tokens = limit ?? MAX_TOKENS_THINKING;
+    if (effortRefused) return { max_tokens, reasoning: { enabled: true } };
+    return { max_tokens, reasoning: { effort: choice } };
   };
 
-  const bodyOf = (messages: WireMessage[], tools: ToolSchema[]): Record<string, unknown> => ({
+  const bodyOf = (
+    messages: WireMessage[],
+    tools: ToolSchema[],
+    limit?: number,
+  ): Record<string, unknown> => ({
     model: wireId,
     messages,
     ...(tools.length === 0 ? {} : { tools: toolsOf(tools) }),
-    ...tuning(),
+    ...tuning(limit),
     provider: { data_collection: 'deny' },
   });
 
@@ -355,11 +370,18 @@ export function createOpenRouterChat(
     },
     async chatConversation(req: ChatConvoRequest, tools: ToolSchema[]): Promise<ChatConvoReply> {
       const messages = messagesOf(req);
-      const res = await send(() => bodyOf(messages, tools));
+      const limit = outputLimit(req.maxOutput);
+      const res = await send(() => bodyOf(messages, tools, limit));
       const { text, toolCalls, message } = readReply(res, wireId);
       // The whole message is echoed next step: `reasoning_details` must go back unmodified for
       // the model to continue reasoning across a tool call
-      return { text: text || undefined, toolCalls, usage: usageOf(res, estimated), raw: [message] };
+      return {
+        text: text || undefined,
+        toolCalls,
+        usage: usageOf(res, estimated),
+        raw  : [message],
+        ...(finishReason(res) === 'length' ? { cutOffAt: limit } : {}),
+      };
     },
   };
 }

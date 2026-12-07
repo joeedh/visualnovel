@@ -24,6 +24,7 @@ import type {
   AgentMessage,
   AgentTurn,
   CacheVerdict,
+  StepOptions,
   ToolSpec,
 } from './backend.js';
 import { joinSections, type SystemSection } from './context.js';
@@ -287,6 +288,12 @@ const ALWAYS_LOADED = new Set([
  * budget ceiling only; the backstop still applies.
  */
 const MAX_ITERATIONS = 200;
+
+/**
+ * The least output one step is allowed, even with less than this left of the turn budget, so the
+ * reply the budget warning asks for still has room to be written.
+ */
+const MIN_STEP_OUTPUT = 8_000;
 
 /** Where a retry's own backoff starts and where it stops growing. */
 const RETRY_BASE_MS = 1_000;
@@ -847,7 +854,7 @@ export class Agent {
       // is a request the API will refuse to continue.
       if (spent >= this.budget) return this.ranOut(this.spentSentence(spent), emit, events);
 
-      const turn = await this.nextTurn(tools, emit);
+      const turn = await this.nextTurn(tools, emit, this.stepOptions(spent));
       // Charged before the narration is read: the call is paid for whether or not it said
       // anything useful.
       if (turn.usage) {
@@ -860,6 +867,11 @@ export class Agent {
       }
 
       const actions = turn.actions ?? [];
+      // A cut-off reply that called no tools would otherwise end the turn as its answer, which is
+      // an empty message when the limit went on reasoning. A cut-off call still gets answered below
+      if (turn.cutOffAt !== undefined && actions.length === 0) {
+        return this.cutOff(turn.cutOffAt, turn.final ?? turn.message ?? '', emit, events);
+      }
       // One assistant message per step. Uses `raw` when the provider sent blocks, because echoing
       // them back unmodified is the contract. Otherwise files the narration, with each call as the
       // JSON the model emitted so the next turn can read what it asked for.
@@ -937,7 +949,11 @@ export class Agent {
    * The backend is re-read every attempt, so a host that swapped it — a different model, a
    * different vendor — is retried against the new one without saying so.
    */
-  private async nextTurn(tools: ToolSpec[], emit: (event: AgentEvent) => void): Promise<AgentTurn> {
+  private async nextTurn(
+    tools: ToolSpec[],
+    emit: (event: AgentEvent) => void,
+    opts: StepOptions,
+  ): Promise<AgentTurn> {
     /** Attempts granted and not yet spent, how big that grant was, and how many have failed. */
     let left = 0;
     let of = 0;
@@ -947,7 +963,7 @@ export class Agent {
 
     for (;;) {
       try {
-        const turn = await this.backend.next(this.system, this.messages, tools);
+        const turn = await this.backend.next(this.system, this.messages, tools, opts);
         if (failures > 0) {
           emit({ type: 'api', phase: 'recovered', attempt: failures, of, message: '' });
         }
@@ -1001,17 +1017,47 @@ export class Agent {
    * since the last commit, because falling out of a loop is otherwise indistinguishable from
    * finishing and the host files whatever comes back as the turn's answer.
    */
-  private ranOut(why: string, emit: (event: AgentEvent) => void, events: AgentEvent[]): RunResult {
+  private ranOut(
+    why: string,
+    emit: (event: AgentEvent) => void,
+    events: AgentEvent[],
+    partial = '',
+  ): RunResult {
     const written = this.editedPaths.size
       ? ` Written since the last commit: ${[...this.editedPaths].join(', ')}.`
       : ' Nothing has been written since the last commit.';
-    const text = `${why}${written} Say “continue” to keep going, or raise the turn budget.`.replace(
+    const note = `${why}${written} Say “continue” to keep going, or raise the turn budget.`.replace(
       /\s+/g,
       ' ',
     );
+    const text = partial.trim() ? `${partial.trimEnd()}\n\n${note}` : note;
     this.append({ role: 'assistant', content: text });
     emit({ type: 'final', text });
     return { final: text, mode: this.mode, events };
+  }
+
+  /**
+   * Ends a turn whose last reply hit its output limit without calling a tool. Whatever text the
+   * reply did produce is kept ahead of the report; the reply's own blocks are not filed, because
+   * they end mid-thought.
+   */
+  private cutOff(
+    limit: number,
+    partial: string,
+    emit: (event: AgentEvent) => void,
+    events: AgentEvent[],
+  ): RunResult {
+    const why =
+      `The model's reply was cut off: it used this step's whole output allowance of ` +
+      `${limit.toLocaleString()} tokens, reasoning included, ` +
+      (partial.trim() ? 'before it finished.' : 'before it wrote anything.');
+    return this.ranOut(why, emit, events, partial);
+  }
+
+  /** What the next step may produce: the rest of the turn budget, but at least `MIN_STEP_OUTPUT`. */
+  private stepOptions(spent: number): StepOptions {
+    if (!Number.isFinite(this.budget)) return {};
+    return { maxOutput: Math.max(MIN_STEP_OUTPUT, this.budget - spent) };
   }
 
   /** The sentence a budget-exhausted turn opens with. */

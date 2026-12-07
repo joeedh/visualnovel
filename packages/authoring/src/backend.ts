@@ -85,6 +85,14 @@ export interface AgentTurn {
    * compared across calls. Absent means the question was not answerable, never that the cache hit.
    */
   cacheVerdict?: CacheVerdict;
+  /** The output limit the reply was cut off at, when the vendor stopped it there. */
+  cutOffAt?: number;
+}
+
+/** Per-call settings the loop passes with a step. */
+export interface StepOptions {
+  /** Output tokens, reasoning included, this step may produce. Absent leaves it to the backend. */
+  maxOutput?: number;
 }
 
 /**
@@ -136,7 +144,12 @@ export interface AgentBackend {
    * does not understand.
    */
   readonly kind: BackendKind;
-  next(system: string, messages: AgentMessage[], tools: ToolSpec[]): Promise<AgentTurn>;
+  next(
+    system: string,
+    messages: AgentMessage[],
+    tools: ToolSpec[],
+    opts?: StepOptions,
+  ): Promise<AgentTurn>;
   /**
    * The conversation was cleared and the next call starts from nothing. Called by `Agent.clear`,
    * which keeps the backend it was given, so per-conversation state that outlived the transcript
@@ -375,7 +388,12 @@ export class NativeAgentBackend implements AgentBackend {
     return at - prev.at > ttl ? 'expired' : 'miss';
   }
 
-  async next(system: string, messages: AgentMessage[], tools: ToolSpec[]): Promise<AgentTurn> {
+  async next(
+    system: string,
+    messages: AgentMessage[],
+    tools: ToolSpec[],
+    opts: StepOptions = {},
+  ): Promise<AgentTurn> {
     const schemas: ToolSchema[] = tools.map((t) => {
       let description = t.mutating ? `${t.description} (mutating)` : t.description;
       // A tool that carries a schema already states its arguments in the request; appending the
@@ -402,8 +420,13 @@ export class NativeAgentBackend implements AgentBackend {
       this.prevBreak = last;
     }
 
-    const reply = await this.chat.chatConversation!({ system, turns }, schemas);
+    const request =
+      opts.maxOutput === undefined
+        ? { system, turns }
+        : { system, turns, maxOutput: opts.maxOutput };
+    const reply = await this.chat.chatConversation!(request, schemas);
     const turn: AgentTurn = { raw: reply.raw };
+    if (reply.cutOffAt !== undefined) turn.cutOffAt = reply.cutOffAt;
     const actions = reply.toolCalls.map((c) => ({ tool: c.name, args: c.args, id: c.id }));
     if (actions.length) {
       turn.actions = actions;

@@ -5,7 +5,7 @@
  */
 import type { Route } from '@vn/types';
 import { ProviderError, RetryableProviderError } from '@vn/util';
-import type { ChatTurn, ToolSchema } from '../../backend.js';
+import { MAX_OUTPUT_TOKENS, type ChatTurn, type ToolSchema } from '../../backend.js';
 import { capturedRequest, capturedRequests, clearCaptures } from '../capture.js';
 import { createOpenRouterChat, OPENROUTER_CHAT_URL } from '../openrouter-chat.js';
 
@@ -354,6 +354,41 @@ describe('chatConversation', () => {
       'an assistant turn holds a thinking block',
     );
     expect(sent).toEqual([]);
+  });
+
+  it('sends the asked-for output limit, lowered to the ceiling, and the ceiling when none is asked', async () => {
+    const { chat, sent } = backend([() => text('ok')], GEMINI);
+    const turns: ChatTurn[] = [{ role: 'user', content: 'a' }];
+    await chat.chatConversation!({ system: '', turns, maxOutput: 30_000 }, []);
+    await chat.chatConversation!({ system: '', turns, maxOutput: 500_000 }, []);
+    await chat.chatConversation!({ system: '', turns }, []);
+    expect(sent.map((s) => s.body.max_tokens)).toEqual([
+      30_000,
+      MAX_OUTPUT_TOKENS,
+      MAX_OUTPUT_TOKENS,
+    ]);
+  });
+
+  it('reports a reply that stopped at the output limit', async () => {
+    const cut = () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              finish_reason: 'length',
+              message      : { role: 'assistant', content: null, reasoning: 'thinking…' },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    const { chat } = backend([cut, () => text('ok')], GEMINI);
+    const turns: ChatTurn[] = [{ role: 'user', content: 'a' }];
+    const stopped = await chat.chatConversation!({ system: '', turns, maxOutput: 12_000 }, []);
+    expect(stopped.text).toBeUndefined();
+    expect(stopped.cutOffAt).toBe(12_000);
+    const finished = await chat.chatConversation!({ system: '', turns }, []);
+    expect(finished.cutOffAt).toBeUndefined();
   });
 });
 

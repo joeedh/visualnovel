@@ -1638,3 +1638,106 @@ describe('where a transcript can be cut', () => {
     expect(lastCompleteTurn([call('t1')])).toBe(-1);
   });
 });
+
+describe('a reply cut off at its output limit', () => {
+  it('ends the turn with a report rather than an empty answer', async () => {
+    const { ctx, cleanup } = await tempProject();
+    try {
+      const backend: AgentBackend = {
+        kind: 'mock',
+        next() {
+          return Promise.resolve({ final: '', cutOffAt: 64_000, raw: [{ type: 'thinking' }] });
+        },
+      };
+      const agent = new Agent({ backend, ctx, permission: scriptPermission(), system: 'SYS' });
+      const res = await agent.run('go');
+      expect(res.final).toContain('cut off');
+      expect(res.final).toContain('64,000 tokens');
+      expect(res.final).toContain('before it wrote anything');
+      expect(res.final).toContain('Say “continue”');
+      // The half-finished blocks are not filed, so the next turn does not echo them
+      expect(agent.transcript.at(-1)).toEqual({ role: 'assistant', content: res.final });
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it('keeps whatever text the reply did produce ahead of the report', async () => {
+    const { ctx, cleanup } = await tempProject();
+    try {
+      const backend: AgentBackend = {
+        kind: 'mock',
+        next() {
+          return Promise.resolve({ final: 'Here is the first half', cutOffAt: 8_000 });
+        },
+      };
+      const agent = new Agent({ backend, ctx, permission: scriptPermission(), system: 'SYS' });
+      const res = await agent.run('go');
+      expect(res.final.startsWith('Here is the first half\n\n')).toBe(true);
+      expect(res.final).toContain('before it finished');
+    } finally {
+      await cleanup();
+    }
+  });
+});
+
+describe('the output allowance of a step', () => {
+  it('is what is left of the turn budget, with a floor', async () => {
+    const { ctx, cleanup } = await tempProject();
+    try {
+      const asked: (number | undefined)[] = [];
+      let step = 0;
+      const backend: AgentBackend = {
+        kind: 'mock',
+        next(_system, _messages, _tools, opts) {
+          asked.push(opts?.maxOutput);
+          step++;
+          if (step < 3) {
+            return Promise.resolve({
+              actions: [{ tool: 'list_workspace', args: {} }],
+              usage  : { input: 20_000, output: 25_000 },
+            });
+          }
+          return Promise.resolve({ final: 'done' });
+        },
+      };
+      const agent = new Agent({
+        backend,
+        ctx,
+        permission: scriptPermission(),
+        system    : 'SYS',
+        budget    : '50k',
+      });
+      await agent.run('go');
+      // 50k, then 50k - 45k = 5k raised to the floor; the third step never runs
+      expect(asked).toEqual([50_000, 8_000]);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it('is left to the backend when the budget is unlimited', async () => {
+    const { ctx, cleanup } = await tempProject();
+    try {
+      const asked: (number | undefined)[] = [];
+      const backend: AgentBackend = {
+        kind: 'mock',
+        next(_system, _messages, _tools, opts) {
+          asked.push(opts?.maxOutput);
+          return Promise.resolve({ final: 'done' });
+        },
+      };
+      const agent = new Agent({
+        backend,
+        ctx,
+        permission: scriptPermission(),
+        system    : 'SYS',
+        budget    : 'unlimited',
+      });
+      await agent.run('go');
+      expect(asked).toEqual([undefined]);
+    } finally {
+      await cleanup();
+    }
+  });
+});

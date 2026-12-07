@@ -1,23 +1,28 @@
 import { Buffer } from 'node:buffer';
 import { DEFAULT_EFFORT, resolveEffort, type EffortChoice } from '@vn/types';
-import type {
-  ChatBackend,
-  ChatConvoReply,
-  ChatConvoRequest,
-  ChatReply,
-  ChatRequest,
-  ChatToolReply,
-  TokenUsage,
-  ToolSchema,
+import {
+  outputLimit,
+  type ChatBackend,
+  type ChatConvoReply,
+  type ChatConvoRequest,
+  type ChatReply,
+  type ChatRequest,
+  type ChatToolReply,
+  type TokenUsage,
+  type ToolSchema,
 } from '../backend.js';
 import { captureRequest } from './capture.js';
 import { buildConvoRequest, CACHE_TTL_MS } from './convo-request.js';
 import { imageMime } from './mime.js';
 import { callWithRetry } from './transient.js';
 
-// Room for the answer. Thinking gets more because `max_tokens` caps thinking + text together.
+// Room for a single-shot answer. Thinking gets more because `max_tokens` caps thinking + text
+// together. A conversation call sizes its own from the request's `maxOutput`
 const MAX_TOKENS = 10_000;
 const MAX_TOKENS_THINKING = 16_000;
+
+// The SDK's default of ten minutes is shorter than a `MAX_OUTPUT_TOKENS` reply can take
+const REQUEST_TIMEOUT_MS = 30 * 60_000;
 
 /**
  * What the response says it cost. Cache reads and cache writes are billed input, so they are
@@ -72,14 +77,16 @@ export function createAnthropicChat(
 ): ChatBackend {
   // Extra request fields for reasoning. `budget_tokens` is removed on current Claude models
   // (400) — the supported path is output_config.effort + adaptive thinking.
-  const tuning = (): Record<string, unknown> => {
+  const tuning = (limit?: number): Record<string, unknown> => {
     const choice = resolveEffort(modelId, opts.effort ?? DEFAULT_EFFORT);
-    if (!choice) return { max_tokens: MAX_TOKENS };
+    if (!choice) return { max_tokens: limit ?? MAX_TOKENS };
     // Opus 5 refuses disabled thinking above `high` and the API's own effort default is `high`,
     // so `output_config` is left off when thinking is disabled
-    if (choice === 'none') return { max_tokens: MAX_TOKENS, thinking: { type: 'disabled' } };
+    if (choice === 'none') {
+      return { max_tokens: limit ?? MAX_TOKENS, thinking: { type: 'disabled' } };
+    }
     return {
-      max_tokens   : MAX_TOKENS_THINKING,
+      max_tokens   : limit ?? MAX_TOKENS_THINKING,
       output_config: { effort: choice },
       thinking     : { type: 'adaptive' },
     };
@@ -89,7 +96,7 @@ export function createAnthropicChat(
     if (!clientPromise) {
       clientPromise = import('@anthropic-ai/sdk').then((mod) => {
         const Anthropic = (mod as any).default ?? mod;
-        return new Anthropic({ apiKey, maxRetries: 0 });
+        return new Anthropic({ apiKey, maxRetries: 0, timeout: REQUEST_TIMEOUT_MS });
       });
     }
     return clientPromise;
@@ -187,7 +194,8 @@ export function createAnthropicChat(
      */
     async chatConversation(req: ChatConvoRequest, tools: ToolSchema[]): Promise<ChatConvoReply> {
       const anthropic = await client();
-      const body = buildConvoRequest(modelId, req, tools, tuning());
+      const limit = outputLimit(req.maxOutput);
+      const body = buildConvoRequest(modelId, req, tools, tuning(limit));
       // This body is assembled rather than written out at the call site, so the capture is the
       // only place a positional 400 against it can be read
       const capture = await captureRequest('convo', body, { record: opts.record });
@@ -195,7 +203,13 @@ export function createAnthropicChat(
         return await callWithRetry(`Claude conversation failed (${modelId})`, async () => {
           const res = await anthropic.messages.create(body);
           const { text, toolCalls, blocks } = readBlocks(res);
-          return { text: text || undefined, toolCalls, usage: usageOf(res), raw: blocks };
+          return {
+            text: text || undefined,
+            toolCalls,
+            usage: usageOf(res),
+            raw  : blocks,
+            ...(res.stop_reason === 'max_tokens' ? { cutOffAt: limit } : {}),
+          };
         });
       } catch (err) {
         await capture.failed(err);

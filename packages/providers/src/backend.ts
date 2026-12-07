@@ -98,12 +98,33 @@ export interface ChatConvoReply extends ChatToolReply {
    * rebuilding it from `text` + `toolCalls` gets a 400.
    */
   raw: unknown[];
+  /**
+   * The output limit the reply ran into, when the vendor stopped it there rather than the model
+   * finishing. Reasoning counts against the same limit, so a cut-off reply can be empty.
+   */
+  cutOffAt?: number;
 }
 
 /** A conversation-shaped request: one system prompt, and the turns so far. */
 export interface ChatConvoRequest {
   system: string;
   turns: ChatTurn[];
+  /**
+   * Output tokens, reasoning included, this call may produce. The backend lowers it to
+   * {@link MAX_OUTPUT_TOKENS}; absent means that ceiling.
+   */
+  maxOutput?: number;
+}
+
+/**
+ * The most output one conversation call asks for. Current Claude and Gemini models all accept
+ * it; a smaller allowance comes from the caller's `maxOutput`.
+ */
+export const MAX_OUTPUT_TOKENS = 64_000;
+
+/** The `max_tokens` a conversation call sends for a request's `maxOutput`. */
+export function outputLimit(maxOutput: number | undefined): number {
+  return Math.min(Math.max(1, Math.floor(maxOutput ?? MAX_OUTPUT_TOKENS)), MAX_OUTPUT_TOKENS);
 }
 
 /**
