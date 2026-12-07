@@ -179,9 +179,7 @@ export const planningIncremental = contract({
     'function:packages/stills/src/slotgraph.ts#planSlot',
     'function:packages/constraint-solver/src/solve.ts#solve',
   ],
-  see: [
-    'docs/reference/contracts.md#the-constraint-solver',
-  ],
+  see     : ['docs/reference/contracts.md#the-constraint-solver'],
   detail:
     'A task whose inputs embed an upstream output (a shot embeds its plate and its sheets) has no ' +
     'identity until that upstream task is `done`, so it appears a wave later. `vngen cost` ' +

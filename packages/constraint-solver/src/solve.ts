@@ -87,9 +87,7 @@ export const identitySlotsBeforeTasks = contract({
     'module:packages/constraint-solver/src/solve.ts',
     'function:packages/constraint-solver/src/solve.ts#solve',
   ],
-  see: [
-    'docs/reference/contracts.md#the-constraint-solver',
-  ],
+  see     : ['docs/reference/contracts.md#the-constraint-solver'],
   detail:
     'The first enumeration of an address wins and later ones are dropped. `Solution.order` is ' +
     'upstream first, and a walk that meets a reference cycle already on disk stops rather than ' +
