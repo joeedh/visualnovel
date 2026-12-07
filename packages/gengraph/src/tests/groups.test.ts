@@ -12,6 +12,7 @@ import { pins } from '@vn/contracts';
 
 import {
   GenDerivedPrompt,
+  GroupInputNode,
   GenImage,
   GenOutput,
   GenTemplate,
@@ -493,6 +494,24 @@ describe('editing a graph with groups', () => {
     );
     apply(graph, { op: 'removeBoundary', dir: 'in', key: 'text' });
     expect(Object.keys(def.inputs)).toEqual(['mood']);
+  });
+
+  it("refuses to remove or duplicate a definition's input and output nodes", () => {
+    const { def } = inkWashDef();
+    const graph = def.subgraph;
+    const sentence = 'a group keeps its own input and output nodes';
+
+    for (const node of [def.inputNode().id, def.outputNode().id]) {
+      expect(reason(decideGenEdit(graph, { op: 'removeNode', node }))).toBe(sentence);
+      expect(reason(decideGenEdit(graph, { op: 'duplicateNode', node }))).toBe(sentence);
+    }
+
+    // An old file can carry a second input node, which no definition uses
+    const extra = new GroupInputNode();
+    graph.add(extra);
+    const spare = extra.id;
+    expect(reason(decideGenEdit(graph, { op: 'duplicateNode', node: spare }))).toBe(sentence);
+    apply(graph, { op: 'removeNode', node: spare });
   });
 
   it('refuses a definition edit on a graph that is not a definition', () => {

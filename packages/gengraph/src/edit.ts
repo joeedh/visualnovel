@@ -230,7 +230,7 @@ function decideAdd(graph: Graph, edit: GenEdit & { op: 'addNode' }): GenEditResu
 function decideDuplicate(graph: Graph, edit: GenEdit & { op: 'duplicateNode' }): GenEditResult {
   const source = resolveNodeKey(graph, edit.node);
   if (source === undefined) return refuse(missing(edit.node));
-  const refused = structuralRefusal(graph, source);
+  const refused = structuralRefusal(graph, source) ?? proxyRefusal(graph, source, 'duplicate');
   if (refused !== undefined) return refuse(refused);
 
   return {
@@ -258,7 +258,7 @@ function place(graph: Graph, node: Node, pos: readonly [number, number] | undefi
 function decideRemove(graph: Graph, edit: GenEdit & { op: 'removeNode' }): GenEditResult {
   const node = resolveNodeKey(graph, edit.node);
   if (node === undefined) return refuse(missing(edit.node));
-  const refused = structuralRefusal(graph, node);
+  const refused = structuralRefusal(graph, node) ?? proxyRefusal(graph, node, 'remove');
   if (refused !== undefined) return refuse(refused);
 
   const links = linkCount(node);
@@ -872,6 +872,19 @@ function reachesUpstream(from: Node, target: Node): boolean {
 /** path.ux's refusal where the node's own graph takes value edits only, else undefined. */
 function structuralRefusal(graph: Graph, node: Node): string | undefined {
   return (node.graph ?? graph).structuralEditsRefused();
+}
+
+/**
+ * Returns path.ux's sentence for an edit that would take away or double a definition's boundary
+ * node, matching what its node menu hides. A definition uses the first of each kind, so a further
+ * one may still be removed.
+ */
+function proxyRefusal(graph: Graph, node: Node, op: 'remove' | 'duplicate'): string | undefined {
+  const level = node.graph ?? graph;
+  if (!isProxy(node) || definitionOfSubgraph(level) === undefined) return undefined;
+  const first = level.nodes.find((other) => other.constructor === node.constructor);
+  if (op === 'remove' && first !== node) return undefined;
+  return 'a group keeps its own input and output nodes';
 }
 
 function isProxy(node: Node): boolean {

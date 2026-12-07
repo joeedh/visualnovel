@@ -715,6 +715,8 @@ diagnostics from the read and from the file itself.
       `removeBoundary` with `group` set. Inside an instance, `decideGenEdit` refuses
       structural edits, and a value edit writes an override through `gengraph.setProp` on
       the keyed node.
+    - `decideGenEdit` also refuses to remove or duplicate a definition's own input and
+      output nodes, which matches path.ux's node menu offering neither.
     - The renderer resolves definitions through a `groupLoader` over the `gengraph:group`
       channel, and the pane awaits `resolveGroups()` after every parse so the view has
       definitions to enter and forwarded rows to draw. The loader first waits for the
