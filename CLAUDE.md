@@ -37,6 +37,11 @@ pipeline.
 
 ## Setup
 
+**Temporary (added 2026-12-14):** the pinned `vendor/path.ux` commit, `c91767d7`, is not
+on path.ux `master`. The `visualnovel-pin` branch of `github.com/joeedh/path.ux` keeps it
+fetchable. Once that change is on path.ux `master` and the gitlink here has moved to it,
+delete this note. Keep the branch for as long as any commit here pins `c91767d7`.
+
 A fresh clone needs four steps, in this order (you can also run 'pnpm setup:all'; keep it
 up to date with this list):
 
