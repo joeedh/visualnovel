@@ -756,12 +756,12 @@ diagnostics from the read and from the file itself.
       slot, and unticking it sends a plain `gengraph.setProp active=false`. The strip
       above the canvas shows when a graph whose outputs are all inactive falls back to the
       built-in runner.
-    - Every bound property is declared `PropFlags.NO_UNDO`, so path.ux's own datapath undo
+    - Every bound property is declared with `undo: false`, so path.ux's own datapath undo
       does not record a write that the app's undo stack already holds. Each property also
       carries a `uiname` and a `description`, so each row is labelled and tooltipped from
-      the declaration. `readGraphFile` restamps `NO_UNDO`, `uiname`, and `description`
-      after a read, because nstructjs serializes a property whole and a file written
-      before those fields existed loads with them empty.
+      the declaration. `readGraphFile` restamps `uiname`, `description` and `flag` (the
+      saved form of `undo`) after a read, because nstructjs serializes a property whole
+      and a file written before those fields existed loads with them empty.
 - **A pane does not reload on its own write, and uses version numbers to recognise the
   writes of other panes.** A write's "echo" (the `documents:wrote` event) names the paths
   it touched and the version each now carries, and `exec`'s answer names the versions this

@@ -303,7 +303,7 @@ export class CommandForm {
     }
 
     const menu: DropBox = row.listenum(undefined, {
-      enumDef   : new EnumProperty(value, keys).addUINames(labels).addDescriptions(tooltips),
+      enumDef   : new EnumProperty(value, { enum: keys, uiNames: labels, descriptions: tooltips }),
       defaultval: value,
       callback: (picked) => {
         this.values[prop.name] = String(picked);

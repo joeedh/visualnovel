@@ -31,7 +31,7 @@ import {
   type DescentEntry,
 } from 'pathux';
 import type { Button, DataAPI, EditVerdict, GraphEdit, NodeGraphDelegate } from 'pathux';
-import type { ToolProperty } from 'pathux-toolprop';
+import type { ToolPropertyBase } from 'pathux-toolprop';
 
 import type { CheckpointHandle } from '../../../src/shared/ipc.js';
 import {
@@ -110,7 +110,7 @@ interface PropWatch {
   /** The data path of the node, which a refusal writes the last accepted value back through. */
   path: string;
   key: NodePropName;
-  target: ToolProperty;
+  target: ToolPropertyBase;
   last: unknown;
   listener?: () => void;
 }

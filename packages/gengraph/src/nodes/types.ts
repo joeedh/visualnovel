@@ -5,7 +5,7 @@
  */
 import { Node } from 'pathux-graph';
 import type { NodeDef, Sockets } from 'pathux-graph';
-import { BoolProperty, EnumProperty, PropFlags, StringProperty } from 'pathux-toolprop';
+import { BoolProperty, EnumProperty, StringProperty } from 'pathux-toolprop';
 import { textModelChoices } from '@vn/types';
 
 import { imageModelChoices, modelCatalog } from '../modelcatalog.js';
@@ -22,17 +22,17 @@ const NOMINAL_IN_TOKENS = 1_000;
 const NOMINAL_OUT_TOKENS = 500;
 
 /**
- * A string prop, named and described for the row path.ux draws it as. `NO_UNDO` keeps the
+ * A string prop, named and described for the row path.ux draws it as. `undo: false` keeps the
  * write off path.ux's own toolstack, because a graph is edited through `gengraph.*` commands
  * and the application's undo stack is the one that holds them.
  */
 function str(value: string, uiname: string, description: string): StringProperty {
-  return new StringProperty(value, undefined, uiname, description, PropFlags.NO_UNDO);
+  return new StringProperty(value, { uiname, description, undo: false });
 }
 
 /** A boolean prop, on the same terms as `str`. */
 function bool(value: boolean, uiname: string, description: string): BoolProperty {
-  return new BoolProperty(value, undefined, uiname, description, PropFlags.NO_UNDO);
+  return new BoolProperty(value, { uiname, description, undo: false });
 }
 
 /** The prompt the host derived for the bound slot, passed through unchanged. */
@@ -239,23 +239,21 @@ function imageModelOf(props: GenProps, ctx: GenEstimateContext): string {
  */
 function imageModelEnum(current: string): EnumProperty {
   const rows = imageModelChoices(modelCatalog(), current, { inherit: true });
-  const prop = new EnumProperty(undefined, Object.fromEntries(rows.map((row) => [row.id, row.id])));
-  for (const row of rows) {
-    prop.ui_value_names[row.id] = row.label;
-    prop.descriptions[row.id] = row.tooltip;
-  }
-  return prop;
+  return new EnumProperty(undefined, {
+    enum        : Object.fromEntries(rows.map((row) => [row.id, row.id])),
+    uiNames     : Object.fromEntries(rows.map((row) => [row.id, row.label])),
+    descriptions: Object.fromEntries(rows.map((row) => [row.id, row.tooltip])),
+  });
 }
 
 /** The text picker's rows as path.ux draws them: the curated ids, the cached listing, and the node's own value. */
 function textModelEnum(current: string): EnumProperty {
   const rows = textModelChoices(modelCatalog()?.text, current);
-  const prop = new EnumProperty(undefined, Object.fromEntries(rows.map((row) => [row.id, row.id])));
-  for (const row of rows) {
-    prop.ui_value_names[row.id] = row.label;
-    prop.descriptions[row.id] = row.tooltip;
-  }
-  return prop;
+  return new EnumProperty(undefined, {
+    enum        : Object.fromEntries(rows.map((row) => [row.id, row.id])),
+    uiNames     : Object.fromEntries(rows.map((row) => [row.id, row.label])),
+    descriptions: Object.fromEntries(rows.map((row) => [row.id, row.tooltip])),
+  });
 }
 
 /**

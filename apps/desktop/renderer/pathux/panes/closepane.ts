@@ -25,9 +25,9 @@ const STAYS_CHROME = 'The menu bar is not a pane';
 const STAYS_LAST = 'The last pane is kept';
 
 /**
- * Start the pick. Returns once the modal is up; the gesture ends on a click, on Escape, or on a
- * button other than the left one. `report` is handed the sentence the act produced, so the caller
- * decides where a notice goes.
+ * Start the pick. Returns once the modal is up; the gesture ends on a click, on Escape, on a
+ * button other than the left one, or when the browser cancels the pointer. `report` is handed the
+ * sentence the act produced, so the caller decides where a notice goes.
  */
 export function pickPaneToClose(screen: VnScreen, report: (text: string) => void): void {
   const overlay = document.createElement('div');
@@ -106,6 +106,12 @@ export function pickPaneToClose(screen: VnScreen, report: (text: string) => void
       if (e.key !== 'Escape') return;
       e.stopPropagation();
       e.preventDefault();
+      end();
+      report('Cancelled.');
+    },
+
+    // Without this handler path.ux pops the modal itself, and the overlay stays on the page
+    on_cancel() {
       end();
       report('Cancelled.');
     },

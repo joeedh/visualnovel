@@ -49,7 +49,7 @@ describe('semantic validation', () => {
     graph.add(source);
 
     // A load keeps a file's props under their apiname even where the type dropped them.
-    source.props['retired'] = new StringProperty('', 'retired');
+    source.props['retired'] = new StringProperty('', { apiname: 'retired' });
 
     expect(codes(validateGenGraph(graph))).toEqual(['unknown-prop']);
   });

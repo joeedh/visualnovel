@@ -37,11 +37,6 @@ pipeline.
 
 ## Setup
 
-**Temporary (added 2026-12-14):** the pinned `vendor/path.ux` commit, `c91767d7`, is not
-on path.ux `master`. The `visualnovel-pin` branch of `github.com/joeedh/path.ux` keeps it
-fetchable. Once that change is on path.ux `master` and the gitlink here has moved to it,
-delete this note. Keep the branch for as long as any commit here pins `c91767d7`.
-
 A fresh clone needs four steps, in this order (you can also run 'pnpm setup:all'; keep it
 up to date with this list):
 
@@ -63,6 +58,12 @@ everything. [`docs/guides/toolchain.md`](docs/guides/toolchain.md) covers why ea
 is made and the exact failure symptoms, and
 [`docs/reference/desktop-app.md`](docs/reference/desktop-app.md) covers the submodule's
 role.
+
+- To move `vendor/path.ux` to a newer commit, check that commit out in the submodule and
+  update the submodules it carries. Then run
+  `node vendor/path.ux/buildtools/migration.mjs plan <old commit> HEAD . --exclude vendor`
+  from the repo root. It lists what changed in path.ux and the files here that may be
+  affected. Work through that list before committing the new gitlink.
 
 ## Commands
 

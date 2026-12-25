@@ -40,8 +40,7 @@ import type {
   NodeSocketBase,
   SocketDir,
 } from 'pathux-graph';
-import { PropTypes } from 'pathux-toolprop';
-import type { ToolProperty } from 'pathux-toolprop';
+import type { ToolPropertyBase } from 'pathux-toolprop';
 
 import { applyGraphDSL, placeNewNodes } from './dsl.js';
 import { resolveNodeKey } from './nodekey.js';
@@ -360,7 +359,7 @@ function decideUnlink(graph: Graph, edit: GenEdit & { op: 'unlink' }): GenEditRe
 }
 
 /** A node's own prop by that key, else the matching input socket's editable default. */
-function resolveNodeProp(node: Node, key: string): ToolProperty | undefined {
+function resolveNodeProp(node: Node, key: string): ToolPropertyBase | undefined {
   return (
     nodePropTarget(node, GraphNode.composePropName('prop', key)) ??
     nodePropTarget(node, GraphNode.composePropName('in', key))
@@ -833,14 +832,14 @@ export function readGenPropValue(
 }
 
 /** The JavaScript type a property takes, or undefined for one this path does not edit. */
-function valueKind(prop: ToolProperty): 'string' | 'number' | 'boolean' | undefined {
+function valueKind(prop: ToolPropertyBase): 'string' | 'number' | 'boolean' | undefined {
   switch (prop.type) {
-    case PropTypes.STRING:
+    case 'string':
       return 'string';
-    case PropTypes.BOOL:
+    case 'bool':
       return 'boolean';
-    case PropTypes.INT:
-    case PropTypes.FLOAT:
+    case 'int':
+    case 'float':
       return 'number';
     default:
       return undefined;

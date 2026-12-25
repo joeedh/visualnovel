@@ -1,8 +1,7 @@
 import { buildPortraitChunks, renderPrompt } from '@vn/stills';
 import { projectConfig } from '@vn/types';
 import type { Character } from '@vn/types';
-import { PropFlags } from 'pathux-toolprop';
-import type { ToolProperty } from 'pathux-toolprop';
+import type { ToolPropertyBase } from 'pathux-toolprop';
 
 import {
   GenCrop,
@@ -408,8 +407,8 @@ describe('the socket types', () => {
 
 describe('what a node type declares about its editable values', () => {
   /** Every value the node editor draws a row for, across all twelve types. */
-  function editable(): { where: string; prop: ToolProperty }[] {
-    const found: { where: string; prop: ToolProperty }[] = [];
+  function editable(): { where: string; prop: ToolPropertyBase }[] {
+    const found: { where: string; prop: ToolPropertyBase }[] = [];
     for (const cls of genNodeTypes().values()) {
       const node = new cls();
       for (const key of nodePropKeys(node)) {
@@ -429,10 +428,8 @@ describe('what a node type declares about its editable values', () => {
   });
 
   it("keeps every one off path.ux's own undo stack", () => {
-    // path.ux types its flag table as a plain string record, so the constant reads as optional.
-    const noUndo = PropFlags.NO_UNDO ?? 0;
     const undoable = editable()
-      .filter(({ prop }) => (prop.flag & noUndo) === 0)
+      .filter(({ prop }) => prop.access.undo)
       .map(({ where }) => where);
 
     expect(undoable).toEqual([]);

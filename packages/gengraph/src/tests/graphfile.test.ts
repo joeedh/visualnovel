@@ -1,5 +1,3 @@
-import { PropFlags } from 'pathux-toolprop';
-
 import {
   GenDerivedPrompt,
   GenEditImage,
@@ -124,7 +122,7 @@ describe('what a file is not trusted for', () => {
     const model = node?.props['model'];
     expect(model?.uiname).toBe('Model');
     expect(model?.description).not.toBe('');
-    expect((model?.flag ?? 0) & (PropFlags.NO_UNDO ?? 0)).not.toBe(0);
+    expect(model?.access.undo).toBe(false);
 
     // The socket defaults are the rows this matters most for: they are the ones path.ux binds.
     const prompt = node?.inputs['prompt']?.defaultProp;
@@ -159,6 +157,6 @@ describe('what a file is not trusted for', () => {
     expect(prompt?.uiname).toBe('Prompt');
     // An output's default is read-only, and a file that lost the flag would draw it as a
     // field the author can type into.
-    expect((prompt?.flag ?? 0) & (PropFlags.READ_ONLY ?? 0)).not.toBe(0);
+    expect(prompt?.access.readOnly).toBe(true);
   });
 });

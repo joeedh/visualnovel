@@ -4,8 +4,8 @@
  */
 import { NodeSocketBase, registerSocketType } from 'pathux-graph';
 import type { SocketDir, SocketTypeDef } from 'pathux-graph';
-import { PropFlags, StringProperty } from 'pathux-toolprop';
-import type { ToolProperty } from 'pathux-toolprop';
+import { StringProperty } from 'pathux-toolprop';
+import type { ToolPropertyBase } from 'pathux-toolprop';
 
 import type { GenBlobRef } from '../services.js';
 
@@ -41,15 +41,18 @@ export class TextSocket extends NodeSocketBase<'text', string> {
   ) {
     super(dir);
 
-    // `NO_UNDO` for the same reason the node props carry it: the write is an application
+    // `undo: false` for the same reason the node props carry it: the write is an application
     // command, so path.ux's own toolstack must not also record it. An output's default is
     // read-only: it exists only because copyTo/serialization now require one on every
     // socket, but the value is derived at run time, not authored, so it draws no row.
-    const flag = dir === 'out' ? PropFlags.NO_UNDO | PropFlags.READ_ONLY : PropFlags.NO_UNDO;
-    this.defaultProp = new StringProperty('')
-      .setUIName(uiName)
-      .setDescription(description)
-      .setFlag(flag);
+    this.defaultProp = new StringProperty('', {
+      uiname: uiName,
+      description,
+      undo         : false,
+      readOnly     : dir === 'out',
+      // Stored graphs hold this as a bit of `flag`, and hold it clear
+      saveLastValue: false,
+    });
   }
 }
 registerSocketType(TextSocket);
@@ -73,9 +76,10 @@ export class ImageSocket extends NodeSocketBase<'image', GenImageRef> {
     { uiName = '', description = '' }: { uiName?: string; description?: string } = {},
   ) {
     super(dir);
-    this.defaultProp = (new StringProperty('') as unknown as ToolProperty<GenImageRef>)
-      .setUIName(uiName)
-      .setDescription(description);
+    this.defaultProp = new StringProperty('', {
+      uiname: uiName,
+      description,
+    }) as unknown as ToolPropertyBase<GenImageRef>;
   }
 }
 registerSocketType(ImageSocket);
@@ -94,9 +98,10 @@ export class RefsSocket extends NodeSocketBase<'refs', GenImageRef[]> {
     { uiName = '', description = '' }: { uiName?: string; description?: string } = {},
   ) {
     super(dir);
-    this.defaultProp = (new StringProperty('') as unknown as ToolProperty<GenImageRef[]>)
-      .setUIName(uiName)
-      .setDescription(description);
+    this.defaultProp = new StringProperty('', {
+      uiname: uiName,
+      description,
+    }) as unknown as ToolPropertyBase<GenImageRef[]>;
   }
 
   // Reading one picture as a one-item list is destination knowledge, so an image output

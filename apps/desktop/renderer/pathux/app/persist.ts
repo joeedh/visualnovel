@@ -146,13 +146,15 @@ export function saveLayout(shell: ShellApp): void {
 export function loadScreen(shell: ShellApp, blob: object): boolean {
   if (!buildable(blob)) return false;
 
+  const before = shell.screen;
   try {
     simple.loadFile(shell, FILE_ARGS, blob);
   } catch (err) {
     console.warn('discarding an unreadable screen layout', err);
     return false;
   }
-  return Boolean(shell.screen);
+  // A layout `loadFile` cannot read is only logged, and leaves the screen as it was
+  return shell.screen !== before;
 }
 
 /**
@@ -165,6 +167,19 @@ export function restoreLayout(shell: ShellApp): boolean {
   return loadScreen(shell, blob);
 }
 
+/** The fields of a saved file that hold a layout as JSON text. */
+const LAYOUT_FIELDS: ReadonlySet<string> = new Set(['desktopScreen', 'mobileScreen']);
+
+/** A layout field's content, or undefined when it is empty or will not parse. */
+function parsedLayout(text: unknown): unknown {
+  if (typeof text !== 'string' || text === '') return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Whether every editor the stored layout names still exists. A `ScreenArea` writes its active
  * editor as an area name, and `loadSTRUCT` answers one it cannot find by falling back to
@@ -173,7 +188,8 @@ export function restoreLayout(shell: ShellApp): boolean {
  * layout loses a split; honouring it loses the truth about what is on screen.
  *
  * The walk is by shape rather than by path: `screen.sareas[].area` is path.ux's business, and a
- * scan for the field survives it moving.
+ * scan for the field survives it moving. The one thing it has to know is that path.ux keeps each
+ * layout as JSON text in a field of its own, where a file written before that has a plain object.
  */
 function buildable(blob: object): boolean {
   const known = knownAreaNames();
@@ -189,7 +205,9 @@ function buildable(blob: object): boolean {
       return false;
     }
 
-    return Object.values(node).every(walk);
+    return Object.entries(node).every(([key, value]) =>
+      walk(LAYOUT_FIELDS.has(key) ? parsedLayout(value) : value),
+    );
   };
 
   return walk(blob);

@@ -6,7 +6,7 @@ import {
   type StructableInstance,
 } from 'nstructjs';
 import { Graph, GroupDef } from 'pathux-graph';
-import { ToolProperty } from 'pathux-toolprop';
+import { ToolPropertyBase } from 'pathux-toolprop';
 
 import { migrateGraphJSON, migrateGroupJSON, type GraphMigration } from './migrate.js';
 
@@ -104,12 +104,12 @@ function restampDeclared(graph: Graph): void {
  */
 function stamp(
   key: string,
-  declared: ToolProperty | undefined,
-  loaded: ToolProperty | undefined,
+  declared: ToolPropertyBase | undefined,
+  loaded: ToolPropertyBase | undefined,
 ): void {
   if (declared === undefined || loaded === undefined) return;
 
-  loaded.uiname = declared.uiname || ToolProperty.makeUIName(key);
+  loaded.uiname = declared.uiname || ToolPropertyBase.makeUIName(key);
   loaded.description = declared.description;
   loaded.flag = declared.flag;
 }
