@@ -876,12 +876,12 @@ in the same three ways a built-in node type is split.
   itself, so a `GenImage` naming `openai/gpt-image-2` draws through the same endpoint
   ([`../plans/archive/openrouter-backend-and-the-image-model-default.md`](../plans/archive/openrouter-backend-and-the-image-model-default.md)).
   `migrateGraphJSON` carries a `RETIRED_TYPES` map, `{ OpenRouterImage: 'GenImage' }`,
-  applied before the per-type renames, so a graph that used the plugin loads as the
-  built-in node with the same model, aspect and seed and the same wiring; nothing is
-  rewritten on disk until the graph is next saved, and the load reports "1 OpenRouterImage
-  node now loads as GenImage" the way a rename does. A copy installed under
-  `<userConfigDir>/plugins/openrouter` keeps registering a type no graph names any more,
-  which is harmless; `plugin.remove` it.
+  applied before path.ux's own migration and the per-type renames, so a graph that used
+  the plugin loads as the built-in node with the same model, aspect and seed and the same
+  wiring; nothing is rewritten on disk until the graph is next saved, and the load reports
+  "1 OpenRouterImage node now loads as GenImage" the way a rename does. A copy installed
+  under `<userConfigDir>/plugins/openrouter` keeps registering a type no graph names any
+  more, which is harmless; `plugin.remove` it.
 
 ## Deliberately not built
 

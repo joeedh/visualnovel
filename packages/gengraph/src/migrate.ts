@@ -54,10 +54,12 @@ export function migrateGraphJSON(json: unknown): GraphMigration {
   if (graph === undefined) return { json, notes: [] };
 
   const copy = structuredClone(graph);
+  const rewrite = newRewrite();
+  // Before `migrateJSON`, which skips a node whose struct name it does not know
+  retireNodes(copy, rewrite);
   // TODO: move the rename replay below to this new system too; for now this handles path.ux's own
   migrateJSON(copy, Graph, { version: (copy.VERSION as number) ?? 0 });
 
-  const rewrite = newRewrite();
   migrateGraph(copy, rewrite);
   return finish(copy, rewrite);
 }
@@ -72,11 +74,12 @@ export function migrateGroupJSON(json: unknown): GraphMigration {
   if (def === undefined) return { json, notes: [] };
 
   const copy = structuredClone(def);
+  const rewrite = newRewrite();
+  const subgraph = rec(copy.subgraph);
+  if (subgraph !== undefined) retireNodes(subgraph, rewrite);
   // GroupDef's own STRUCT declares the subgraph, so the walk reaches its nodes from here
   migrateJSON(copy, GroupDef, { version: (copy.VERSION as number) ?? 0 });
 
-  const rewrite = newRewrite();
-  const subgraph = rec(copy.subgraph);
   if (subgraph !== undefined) migrateGraph(subgraph, rewrite);
 
   for (const entry of arr(copy.exposed)) {
@@ -117,6 +120,18 @@ function finish(copy: unknown, rewrite: Rewrite): GraphMigration {
   return { json: copy, notes };
 }
 
+/** Renames the nodes of retired types, those inside group instances included. */
+function retireNodes(graph: Record<string, unknown>, rewrite: Rewrite): void {
+  for (const entry of arr(graph.nodes)) {
+    const node = rec(entry);
+    if (node === undefined) continue;
+
+    const nested = rec(node.subgraph);
+    if (nested !== undefined) retireNodes(nested, rewrite);
+    retire(node, rewrite);
+  }
+}
+
 function migrateGraph(graph: Record<string, unknown>, rewrite: Rewrite): void {
   const links = arr(graph.links);
   for (const entry of arr(graph.nodes)) {
@@ -131,8 +146,7 @@ function migrateNode(node: Record<string, unknown>, links: unknown[], rewrite: R
   const nested = rec(node.subgraph);
   if (nested !== undefined) migrateGraph(nested, rewrite);
 
-  // A retired type is renamed first, so its replacement's own renames then apply to it
-  const type = retire(node, rewrite);
+  const type = typeNameOf(node);
   const was = typeof node.typeVersion === 'number' ? node.typeVersion : 0;
   const due = (genNodeSpecs().get(type ?? '')?.migrations ?? [])
     .filter((step) => step.to > was)
@@ -217,18 +231,17 @@ function refillPlaceholders(props: unknown[], step: NodeMigration): void {
 }
 
 /**
- * Rewrites a retired type's struct name to its replacement's and answers the type name the
- * node now declares. The file's `typeVersion` is kept, because a retired type is aliased only
- * at the version whose keys it shares.
+ * Rewrites a retired type's struct name to its replacement's, whose own renames then apply to
+ * the node. The file's `typeVersion` is kept, because a retired type is aliased only at the
+ * version whose keys it shares.
  */
-function retire(node: Record<string, unknown>, rewrite: Rewrite): string | undefined {
+function retire(node: Record<string, unknown>, rewrite: Rewrite): void {
   const type = typeNameOf(node);
   const to = type === undefined ? undefined : RETIRED_TYPES[type];
-  if (type === undefined || to === undefined) return type;
+  if (type === undefined || to === undefined) return;
 
   node._structName = `graph.${to}`;
   rewrite.retired.set(type, (rewrite.retired.get(type) ?? 0) + 1);
-  return to;
 }
 
 /** The type name a node entry declares, which nstructjs writes under the `graph.` namespace. */

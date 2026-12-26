@@ -1,13 +1,17 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pins } from '@vn/contracts';
 import {
   GenImage,
   GenTemplate,
   Graph,
+  GroupNode,
   RETIRED_TYPES,
   graphsSocketRenameMigrates,
   migrateGraphJSON,
   migrateGroupJSON,
   readGraphFile,
+  readGroupFile,
   registerGenNode,
   registerGenNodes,
   writeGraphFile,
@@ -273,6 +277,40 @@ describe('the retired OpenRouter plugin node', () => {
     expect(only).toBeInstanceOf(GenImage);
     expect(only?.props.model?.getValue()).toBe('bfl/flux-2');
     expect(only?.props.aspect?.getValue()).toBe('16:9');
+  });
+
+  describe('in files written before path.ux saved a property by category', () => {
+    // Never regenerated: the current writer saves properties in the newer layout
+    const saved = JSON.parse(
+      readFileSync(join(__dirname, '__fixtures__', 'retired-nodes.json'), 'utf8'),
+    ) as { graph: unknown; group: unknown };
+
+    it('loads from a graph and from the group instance in it', () => {
+      const read = readGraphFile(saved.graph);
+      expect(read.diagnostics).toEqual([]);
+      expect(read.migrated).toEqual(['2 OpenRouterImage nodes now load as GenImage']);
+
+      const [text, image, group, output] = (read.graph as Graph).nodes;
+      expect(image).toBeInstanceOf(GenImage);
+      expect(image?.props.model?.getValue()).toBe('bfl/flux-2');
+      expect(image?.props.aspect?.getValue()).toBe('16:9');
+      expect(image?.inputs.prompt?.edges).toEqual([text?.outputs.text]);
+      expect(output?.inputs.image?.edges).toEqual([image?.outputs.image]);
+
+      const inner = (group as GroupNode).subgraph.nodes.find((n) => n instanceof GenImage);
+      expect(inner?.props.model?.getValue()).toBe('openai/gpt-image-2');
+    });
+
+    it('loads from a group definition', () => {
+      const read = readGroupFile(saved.group);
+      expect(read.diagnostics).toEqual([]);
+      expect(migrateGroupJSON(saved.group).notes).toEqual([
+        '1 OpenRouterImage node now loads as GenImage',
+      ]);
+
+      const inner = read.def?.subgraph.nodes.find((n) => n instanceof GenImage);
+      expect(inner?.props.model?.getValue()).toBe('openai/gpt-image-2');
+    });
   });
 
   it('is counted inside a group instance too', () => {

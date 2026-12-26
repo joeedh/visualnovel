@@ -7,7 +7,7 @@ import {
   registerGenNodes,
   writeGraphFile,
 } from '../index.js';
-import type { GraphId } from '../index.js';
+import type { GraphId, Node } from '../index.js';
 import {
   TestOutput,
   TestSource,
@@ -88,7 +88,6 @@ describe('the graph file', () => {
 interface FileProp {
   uiname: string;
   description: string;
-  flag: number;
 }
 
 // A socket declaring no default is written as null rather than left out.
@@ -97,7 +96,15 @@ function blank(prop: FileProp | null | undefined): void {
 
   prop.uiname = '';
   prop.description = '';
-  prop.flag = 0;
+}
+
+/** Clears the flags on the node, since where a file keeps them depends on path.ux's layout. */
+function clearFlags(node: Node): void {
+  const sockets = [...Object.values(node.inputs), ...Object.values(node.outputs)];
+  const rows = [...Object.values(node.props), ...sockets.map((socket) => socket.defaultProp)];
+  for (const prop of rows) {
+    if (prop !== undefined) prop.flag = 0;
+  }
 }
 
 registerGenNodes();
@@ -110,7 +117,9 @@ registerGenNodes();
 describe('what a file is not trusted for', () => {
   it("puts a node type's declared row text and flags back", () => {
     const graph = new Graph();
-    graph.add(new GenImage());
+    const image = new GenImage();
+    graph.add(image);
+    clearFlags(image);
 
     const json = JSON.parse(JSON.stringify(writeGraphFile(graph))) as {
       nodes: { props: FileProp[]; inputs: { defaultProp?: FileProp | null }[] }[];
@@ -146,7 +155,9 @@ describe('what a file is not trusted for', () => {
 
   it('restamps an output, which carries the same row metadata an input does', () => {
     const graph = new Graph();
-    graph.add(new GenDerivedPrompt());
+    const derived = new GenDerivedPrompt();
+    graph.add(derived);
+    clearFlags(derived);
 
     const json = JSON.parse(JSON.stringify(writeGraphFile(graph))) as {
       nodes: { outputs: { defaultProp?: FileProp | null }[] }[];
