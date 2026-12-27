@@ -1,0 +1,1604 @@
+======
+======
+a1418034
+[x]: desktop app can't be exited cleanly without ctrl-c'ing
+======
+======
+a1418034
+[x]: delete the default electron menu bar
+======
+======
+a1418034
+[x]: fix no way to approve plans proposed by the agent in vndesktop
+======
+======
+a1418034
+[x]: the ux no longer shows whether the agent is in execute or planning mode
+======
+======
+a1418034
+[x]: it would be nice if the agent provided some kind of 'working' feedback, similar to claude code's flashing verb text (but please just use either 'working' or concrete descriptive text, not random verbs).
+======
+======
+a1418034
+[x]: the conversation editor should have a model dropdown, also an effort one for models that support it.
+======
+======
+a1418034
+[x]: when the agent changes a file that's open in the wiki or script editors their contents should be updated to the current state automatically.
+======
+======
+a1418034
+[x]: add a 'reload' icon to the wiki and script editors.
+======
+======
+e545a06a
+[ ]: create a system for clicking on document tree items to automatically show the associated editor. give each editor class a static method to test if a document reference is valid for it, it should return a relevence score (e.g. for wiki pages the wiki editor gives the highest score). all instantiated editor tabs should be searched, and the (valid) one with the higher relevence score selected. note that visible editors always have higher relevence then inactive ones. if no editor is found the largest screen area that's not where the user clicked on should be selected and the editor with the highest relevence score created.
+======
+======
+e545a06a
+[ ]: the wiki editor for a page should show assets that reference it. we may need a generic cross-reference asset viewer widget, that way we can reuse it in other places like the script editor.
+======
+======
+e545a06a
+[ ]: create main menu entries to open a project repo, as well as a command to create a new repo. creating a new repo should also open it.
+======
+======
+e545a06a
+[ ]: create a /import command for the agent that lets the user select files to upload. the agent will automatically switch to plan mode and ask the user what to do with the files. to start with we will only support text files, but eventually the plan is to also support zip files, word documents, and possible openoffice writer files (but that's long term). btw when importing files, the agent should always commit the original files to the repo in a special archive folder that's not indexable or searchable by the agent unless requested by the user. if necassary we could commit them to the git history and delete the files in another commit.
+======
+======
+e545a06a
+[ ]: the /import command should, on importing files, give suggestions to the user (not based on the file contents) on how to write the next use prompt, e.g. 'what should I do with these (e.g. 'integrate into the wiki').
+======
+======
+e545a06a
+[ ]: create a main menu item to import files. it will activate or create a conversation editor in a new thread, autofill it with an /import command and visually highlight the conversation editor somehow (briefly flashing border?).
+======
+======
+e545a06a
+[ ]: create the concept of conversation threads if it doesn't exist already. there should be a searchable dropdown menu of all past threads. we will be saving the thread transcripts (minus tool calls? your call) in project repo in an appropriate place (propose one).
+======
+======
+e545a06a
+[ ]: the asset editor should have an option to upload a custom asset for if e.g. a user pays someone to clean up artwork.
+======
+======
+e545a06a
+[ ]: if the agent is told to change an artwork asset it should have the tools not just to append to the art notes but also to ask the user if it can regenerate it, and if so read back the image and propose further changes to the art notes to get the desired results.
+======
+======
+e545a06a
+[ ]: right clicking on a location should pop up a menu including an option to create a new reference shot asset. it should open the asset editor automatically.
+======
+======
+e545a06a
+[ ]: right clicking on the top level wiki tree should include a menu item to create a new wiki page. also a refresh entry. in fact let's have every item's right-click menu have a 'refresh' entry.
+======
+======
+e545a06a
+[ ]: right clicking on an asset item should pop up a menu including 'regenerate' 'accept' 'reject' etc. it should open the asset editor automatically for that asset.
+======
+======
+312345dd
+[x]: the asset editor should have an option to upload a custom asset for if e.g. a user pays someone to clean up artwork.
+======
+======
+e77935e3
+[ ]: create a /upload command for the agent that lets the user select files to upload. the agent will automatically switch to plan mode and ask the user what to do with the files.
+======
+======
+e77935e3
+[ ]: the /upload command should, on importing files, give suggestions to the user (not based on the file contents) on how to write the next use prompt.
+======
+======
+e77935e3
+[ ]: the asset editor should have an option to upload a custom asset for if e.g. a user pays someone to clean up artwork.
+======
+======
+e77935e3
+[ ]: right clicking on the top level wiki tree should include a menu item to create a new wiki page.
+======
+======
+0a9937f7
+[x]: create a system for clicking on document tree items to automatically show the associated editor.
+======
+======
+7de55955
+[x]: the wiki editor for a page should show assets that reference it. we may need a generic cross-reference asset viewer widget, that way we can reuse it in other places like the script editor.
+======
+======
+84dda63f
+[x]: create main menu entries to open a project repo, as well as a command to create a new repo. creating a new repo should also open it.
+======
+======
+482b2fe8
+[x]: create the concept of conversation threads if it doesn't exist already. there should be a searchable dropdown menu of all past threads.
+======
+======
+f9d12f81
+[x]: create a /upload command for the agent that lets the user select files to upload. the agent will automatically switch to plan mode and ask the user what to do with the files.
+======
+======
+f9d12f81
+[x]: the /upload command should, on importing files, give suggestions to the user (not based on the file contents) on how to write the next use prompt.
+======
+======
+f9d12f81
+[x]: create a main menu item to import files. it will activate or create a conversation editor in a new thread, autofill it with an /import command and visually highlight the conversation editor somehow (briefly flashing border?).
+======
+======
+c7e1772e
+[x]: the asset editor should have an option to upload a custom asset for if e.g. a user pays someone to clean up artwork.
+======
+======
+4bdec6b9
+[x]: if the agent is told to change an artwork asset it should have the tools not just to append to the art notes but also to ask the user if it can regenerate it, and if so read back the image and propose further changes to the art notes to get the desired results.
+======
+======
+9a08262c
+[x]: right clicking on a location should pop up a menu including an option to create a new reference shot asset.
+======
+======
+9a08262c
+[x]: right clicking on the top level wiki tree should include a menu item to create a new wiki page.
+======
+======
+9a08262c
+[x]: right clicking on an asset item should pop up a menu including 'regenerate' 'accept' 'reject' etc.
+======
+======
+4e1f9d7e
+[ ]: Add 'provide model key' to the file menu, it should pop up a dialog to provide the model key with a dropdown box for the model provider.
+======
+======
+4e1f9d7e
+[ ]: Right-clicking on the characters tree root item in the document tree should popup the context menu with 'create character sheet' etc. Same with locations tree.
+======
+======
+4e1f9d7e
+[ ]: The story context menu should also pop up when right clicking its root item, also right clicking items with context menus shouldn't collapse or expand the trees.
+======
+======
+4e1f9d7e
+[ ]: 'Write the screenplay' in the story context menu should renamed to 'Export Fountain'.
+======
+======
+4e1f9d7e
+[ ]: The Story context menu should include a 'new scene' command.
+======
+======
+4e1f9d7e
+[ ]: Double clicking on renamable documents in the document tree should let you edit the name inline, applying the rename on enter (and aborting on escape). This operation should be undoable, which presumably could be done with git?
+======
+======
+9fd1b88f
+[x]: Add 'provide model key' to the file menu, it should pop up a dialog to provide the model key with a dropdown box for the model provider.
+======
+======
+9fd1b88f
+[x]: Right-clicking on the characters tree root item in the document tree should popup the context menu with 'create character sheet' etc. Same with locations tree.
+======
+======
+9fd1b88f
+[x]: The story context menu should also pop up when right clicking its root item, also right clicking items with context menus shouldn't collapse or expand the trees.
+======
+======
+9fd1b88f
+[x]: 'Write the screenplay' in the story context menu should renamed to 'Export Fountain'.
+======
+======
+9fd1b88f
+[x]: The Story context menu should include a 'new scene' command.
+======
+======
+9fd1b88f
+[x]: Double clicking on renamable documents in the document tree should let you edit the name inline, applying the rename on enter (and aborting on escape).
+======
+======
+da172890
+[ ]: the asset editor should have a 'seed' field
+======
+======
+da172890
+[ ]: the 'close pane' view menu should invoke the interactive pane closing pathux tool where the user selects an editor to close with the mouse (the editor is highlighted with a border and maybe big red X) then clicks to close it. if it doesn't exist write it.
+======
+======
+da172890
+[ ]: The recent projects menu is empty, fix it.
+======
+======
+da172890
+[ ]: modal popup dialogs should have a more visually distinctive border and reasonable width limit (currently some popups can take up the whole screen).
+======
+======
+e699707a
+[ ]: popup dialogs should have a more visually distinctive border
+======
+======
+e699707a
+[ ]: the add model key dialog should have a dropdown to select anthropic vs google gemini
+======
+======
+e699707a
+[ ]: the agent should show a running total of tokens used to the user similar to how claude code shorts total tokens.
+======
+======
+e699707a
+[ ]: the run pipeline command should popup a bigger and more substantial dialog. it should have an accurate count. when the pipeline is running the run button should be disabled, also the main header should have a little rotating busy icon (you should be able to use a normal iconsheet svg icon with a css animation) with a tooltip explaining the pipeline is running and how many tasks are left.
+======
+======
+e699707a
+[ ]: the document tree's arrays need to be 3x larger, they are too small.
+======
+======
+e699707a
+[ ]: When a user writes a new line of dialog themselves, the speaker defaults to narrator. The text (if there is any) is visually indistingushably from the background, thus the user has no idea how to set the speaker. fix this.
+======
+======
+e699707a
+[ ]: the agent model text in the main header should have a tooltip 'current agent model - set in convo tab'.
+======
+======
+e699707a
+[ ]: clicking 'regenerate' on an asset should automatically run the pipeline if the asset is the only task.
+======
+======
+e699707a
+[ ]: the main menu should have a 'run pipeline' button. it simply starts the pipeline (no popup). the existing run pipeline menu entry is unchanged, but should be renamed to 'run pipeline (adv)'.
+======
+======
+e699707a
+[ ]: remove the double confirmation where the user clicks 'run pipeline' then has to click 'confirm - run pipeline' again.
+======
+======
+e699707a
+[ ]: when running the pipeline there should be a red stop icon in the main header.
+======
+======
+e699707a
+[ ]: double clicking a location in the document tree should show it in a wiki editor (making one active if necassary). if a proper location sheet file doesn't exist then one should be created.
+======
+======
+e699707a
+[ ]: make sure all menu items in the app (including context menus) have tooltips.
+======
+======
+e699707a
+[ ]: give the model a multichoice user input tool where the user picks choices from a list (along with 'type answer here' and 'chat about this').
+======
+======
+e699707a
+[ ]: the 'new scene' context menu item in the document tree doesn't work
+======
+======
+e699707a
+[ ]: a scene's location should be editable. the user should be warned about the consequences and told they can use the agent to mitigate them.
+======
+======
+e699707a
+[ ]: the name of the project should be shown in the app's title bar
+======
+======
+e699707a
+[ ]: document tree failed to update after manually connecting two scenes in the branches editor.
+======
+======
+e699707a
+[ ]: document tree also failed to update when the agent created a scene.
+======
+======
+e699707a
+[ ]: the convo editor should have a 'stop' button to interrupt the agent, only shown when the agent is working.
+======
+======
+e699707a
+[ ]: the project name in the main header should have a rounded outline
+======
+======
+e699707a
+[ ]: clicking run pipeline (in the main menu or the header button) should display a message if it cannot run (e.g. the agent is running?).
+======
+======
+e699707a
+[ ]: when an asset becomes stale it should not be marked as 'accepted' in the document tree.
+======
+======
+e699707a
+[ ]: can the document tree's asset subtree use asset slots instead of hashes to prune out old/rejected assets?
+======
+======
+e699707a
+[ ]: you should be able to right click a line and get a menu with 'open shot asset'.
+======
+======
+6b0c995b
+[x]: the asset editor should have a 'seed' field
+======
+======
+6b0c995b
+[x]: the 'close pane' view menu should invoke the interactive pane closing pathux tool where the user selects an editor to close with the mouse.
+======
+======
+6b0c995b
+[x]: The recent projects menu is empty, fix it.
+======
+======
+6b0c995b
+[x]: popup dialogs should have a more visually distinctive border
+======
+======
+6b0c995b
+[x]: the add model key dialog should have a dropdown to select anthropic vs google gemini
+======
+======
+6b0c995b
+[x]: the agent should show a running total of tokens used to the user similar to how claude code shorts total tokens.
+======
+======
+6b0c995b
+[x]: the run pipeline command should popup a bigger and more substantial dialog. it should have an accurate count.
+======
+======
+6b0c995b
+[x]: the document tree's arrays need to be 3x larger, they are too small.
+======
+======
+6b0c995b
+[x]: When a user writes a new line of dialog themselves, the speaker defaults to narrator. The text is visually indistingushably from the background.
+======
+======
+6b0c995b
+[x]: the agent model text in the main header should have a tooltip 'current agent model - set in convo tab'.
+======
+======
+6b0c995b
+[x]: clicking 'regenerate' on an asset should automatically run the pipeline if the asset is the only task.
+======
+======
+6b0c995b
+[x]: the main menu should have a 'run pipeline' button. it simply starts the pipeline (no popup).
+======
+======
+6b0c995b
+[x]: remove the double confirmation where the user clicks 'run pipeline' then has to click 'confirm - run pipeline' again.
+======
+======
+6b0c995b
+[x]: when running the pipeline there should be a red stop icon in the main header.
+======
+======
+6b0c995b
+[x]: double clicking a location in the document tree should show it in a wiki editor (making one active if necassary).
+======
+======
+6b0c995b
+[x]: make sure all menu items in the app (including context menus) have tooltips.
+======
+======
+6b0c995b
+[x]: give the model a multichoice user input tool where the user picks choices from a list.
+======
+======
+6b0c995b
+[x]: the 'new scene' context menu item in the document tree doesn't work
+======
+======
+6b0c995b
+[x]: a scene's location should be editable. the user should be warned about the consequences and told they can use the agent to mitigate them.
+======
+======
+6b0c995b
+[x]: the name of the project should be shown in the app's title bar
+======
+======
+6b0c995b
+[x]: document tree failed to update after manually connecting two scenes in the branches editor.
+======
+======
+6b0c995b
+[x]: document tree also failed to update when the agent created a scene.
+======
+======
+6b0c995b
+[x]: the convo editor should have a 'stop' button to interrupt the agent, only shown when the agent is working.
+======
+======
+6b0c995b
+[x]: the project name in the main header should have a rounded outline
+======
+======
+6b0c995b
+[x]: clicking run pipeline (in the main menu or the header button) should display a message if it cannot run.
+======
+======
+6b0c995b
+[x]: when an asset becomes stale it should not be marked as 'accepted' in the document tree.
+======
+======
+6b0c995b
+[x]: you should be able to right click a line and get a menu with 'open shot asset'.
+======
+======
+eacde14a
+[ ]: you should be able to right click a line and get a menu with 'open shot asset'.
+======
+======
+83f7f7d3
+[ ]: the document tree isn't always refreshed after the agent creates a wiki page
+======
+======
+83f7f7d3
+[ ]: the wiki editor should word wrap lines.
+======
+======
+83f7f7d3
+[ ]: the new wiki context menu item doesn't refresh the tree on creation
+======
+======
+83f7f7d3
+[ ]: the notifications popup needs a vertical scrollbar. if there's a large number of items they are simply drawn on top of each other in a tangled mess.
+======
+======
+83f7f7d3
+[ ]: make sure path.ux's help picker works. it just shows tooltips under the active mouse. it's designed to help show tooltips when using multitouch input.
+======
+======
+83f7f7d3
+[ ]: when the user create a wiki page via right click -> new wiki page, it should be made the active wiki page.
+======
+======
+83f7f7d3
+[ ]: agent tools should show their arguments where it makes sense, e.g. read_file should show the (relative to the project repo root) path of the file being read.
+======
+======
+83f7f7d3
+[ ]: The tokens counter label should keep track of uncached tokens only.
+======
+======
+3426bca5
+[ ]: the tasks editor should refresh itself automatically
+======
+======
+58aa9c16
+[x]: can the document tree's asset subtree use asset slots instead of hashes to prune out old/rejected assets?
+======
+======
+a38d6cf6
+[ ]: agent threads should remember which model and effort level they're on
+======
+======
+a38d6cf6
+[ ]: the multichoice user input tool for the agent should allow you navigate to previous/next questions and have a final 'submit answers' button, similar to claude code's behaviour
+======
+======
+a38d6cf6
+[ ]: the user should be informed about api errors and given the option to select another model provider, or automatically retry 10 times with whatever backoff semantics the model providers recommend. if the choose to retry the main header should show the current retry number and a notification should be issued on success or failure (make sure the retry count is cleared from the header properly when it's done).
+======
+======
+a38d6cf6
+[ ]: unapproved assets in the document tree should list assets in topological order, with roots at the top so users can easily see what needs to be approved immediately.
+======
+======
+a38d6cf6
+[ ]: unapproved assets should split between pure slot assets that need parent assets approved before they can be created (pick a name for the subtree header) and existing assets that need review.
+======
+======
+a38d6cf6
+[ ]: the convo editor lacks a create new thread button (didn't this used to exist?).
+======
+======
+a38d6cf6
+[ ]: the agent should be able to approve assets. create a specific tool for this, the tool should use haiku to read the most recent user prompts from the thread transcript to ensure the user specifically asked for this. the full list of valid approvable assets should then be fed to haiku which will then filter it according to the user's instructions (e.g. 'approve all location assets', 'approx X character' etc). the final approval list will be displayed to the user for approval prior to execution.
+======
+======
+a38d6cf6
+[ ]: when the user invokes the pipeline and a tasks editor isn't open, a floating popup screen area with a tasks editor should be created. note that this may require adding support for floating popup screen areas to path.ux. they should have a titlebar to move around, be resizable and have a close button. there should be an api to interrupt closing to e.g. display unsaved work warnings or whatever (we won't need it but the capability should exist). it should be a simple event handler.
+======
+======
+a38d6cf6
+[ ]: the tasks editor never shows running tasks
+======
+======
+a38d6cf6
+[ ]: if you click the warnings label (turn it into a button) on the main menu bar it should popup a dialog box showing the warnings.
+======
+======
+a38d6cf6
+[ ]: when the document tree truncates a subtree with '... and X more' you should be able to click on it to show the truncated items.
+======
+======
+a38d6cf6
+[ ]: pressure test the tasks editor to make sure all of its functionality works
+======
+======
+a38d6cf6
+[ ]: asks editor: add a checkbox to 'show only completed tasks'. also add a 'clear finished tasks' button.
+======
+======
+a38d6cf6
+[ ]: the system used to make a specific type of editor visible should try to avoid screen areas with active conversation editors.
+======
+======
+a38d6cf6
+[ ]: change path.ux so the little 'x' close buttons on area tabs is optional, if they're disabled path.ux should automatically append 'right click->close to close' (pick the best wording) to the each editor tab's tooltip.
+======
+======
+a38d6cf6
+[ ]: disable the little 'x' close buttons on area tabs.
+======
+======
+a38d6cf6
+[ ]: use an agent to add support in path.ux for multiline tab bars. when there are too many tabs to display in the available width/height additional tab rows are created. this should be an optional features of tab containers, used by the screen area tab bar.
+======
+======
+a38d6cf6
+[ ]: after the above item completes, also make it so if tab bars do not have multiline enabled they will support scrolling horizontally via mousescroll events, right clicking and dragging, or a two-finger multitouch gesture (the latter may have to abort an in-progress tab drag). do not display a physical scrollbar.
+======
+======
+a38d6cf6
+[ ]: the document tree should have a 'close all' icon button. create an appropriate icon.
+======
+======
+a38d6cf6
+[ ]: Make the assets subtree show assets by slot. Clicking a slot opens its most recent asset in the asset editor. Clicking it again will expand a subtree of prior generated assets. the tooltip should explain this, e.g. 'Show the asset in the asset editor; click again to see history'.
+======
+======
+a38d6cf6
+[ ]: Do not explain in tooltips in the document editor how clicking an item displays it in every editor of that type, just say it opens it in that editor.
+======
+======
+a38d6cf6
+[ ]: Editors that operate on active things should have a blender-style pin icon to prevent them from changing to a different thing when it becomes active. We should support serializing this in pinnable editor STRUCT scripts.
+======
+======
+a38d6cf6
+[ ]: Use an agent to write a report on a less technical mode in the desktop app that would automatically approve assets. Think about any other simplifications. This mode would be for people to play around with.
+======
+======
+cce52f03
+[x]: the document tree isn't always refreshed after the agent creates a wiki page
+======
+======
+cce52f03
+[x]: the wiki editor should word wrap lines.
+======
+======
+cce52f03
+[x]: the new wiki context menu item doesn't refresh the tree on creation
+======
+======
+cce52f03
+[x]: the notifications popup needs a vertical scrollbar.
+======
+======
+cce52f03
+[x]: when the user create a wiki page via right click -> new wiki page, it should be made the active wiki page.
+======
+======
+cce52f03
+[x]: agent tools should show their arguments where it makes sense, e.g. read_file should show the path of the file being read.
+======
+======
+cce52f03
+[x]: The tokens counter label should keep track of uncached tokens only.
+======
+======
+cce52f03
+[x]: the tasks editor should refresh itself automatically
+======
+======
+cce52f03
+[x]: agent threads should remember which model and effort level they're on
+======
+======
+cce52f03
+[x]: unapproved assets in the document tree should list assets in topological order, with roots at the top.
+======
+======
+cce52f03
+[x]: unapproved assets should split between pure slot assets and existing assets that need review.
+======
+======
+cce52f03
+[x]: the convo editor lacks a create new thread button (didn't this used to exist?).
+======
+======
+cce52f03
+[x]: the tasks editor never shows running tasks
+======
+======
+cce52f03
+[x]: when the document tree truncates a subtree with '... and X more' you should be able to click on it to show the truncated items.
+======
+======
+cce52f03
+[x]: asks editor: add a checkbox to 'show only completed tasks'. also add a 'clear finished tasks' button.
+======
+======
+cce52f03
+[x]: the document tree should have a 'close all' icon button. create an appropriate icon.
+======
+======
+cce52f03
+[x]: Make the assets subtree show assets by slot. Clicking a slot opens its most recent asset in the asset editor.
+======
+======
+cce52f03
+[x]: Do not explain in tooltips in the document editor how clicking an item displays it in every editor of that type, just say it opens it in that editor.
+======
+======
+211431ae
+[x]: Use an agent to write a report on a less technical mode in the desktop app that would automatically approve assets.
+======
+======
+76f7088a
+[x]: if you click the warnings label (turn it into a button) on the main menu bar it should popup a dialog box showing the warnings.
+======
+======
+77b17aea
+[x]: the system used to make a specific type of editor visible should try to avoid screen areas with active conversation editors.
+======
+======
+c5c8b3e9
+[x]: Editors that operate on active things should have a blender-style pin icon to prevent them from changing to a different thing when it becomes active.
+======
+======
+cd87a2c6
+[x]: pressure test the tasks editor to make sure all of its functionality works
+======
+======
+f64ca49a
+[x]: the multichoice user input tool for the agent should allow you navigate to previous/next questions and have a final 'submit answers' button.
+======
+======
+37f5d59e
+[x]: the user should be informed about api errors and given the option to select another model provider, or automatically retry.
+======
+======
+1456e1e4
+[x]: the agent should be able to approve assets. the final approval list will be displayed to the user for approval prior to execution.
+======
+======
+e53fafa8
+[x]: make sure path.ux's help picker works. it just shows tooltips under the active mouse.
+======
+======
+e16ddd0e
+[x]: change path.ux so the little 'x' close buttons on area tabs is optional, if they're disabled path.ux should automatically append 'right click->close to close' to each editor tab's tooltip.
+======
+======
+e16ddd0e
+[x]: disable the little 'x' close buttons on area tabs.
+======
+======
+587d5435
+[x]: when the user invokes the pipeline and a tasks editor isn't open, a floating popup screen area with a tasks editor should be created.
+======
+======
+b34dd2f1
+[x]: use an agent to add support in path.ux for multiline tab bars.
+======
+======
+fff728fe
+[x]: after the above item completes, also make it so if tab bars do not have multiline enabled they will support scrolling horizontally via mousescroll events, right clicking and dragging, or a two-finger multitouch gesture. do not display a physical scrollbar.
+======
+======
+745cb366
+[ ]: Clicking an asset in a popped up tasks window should be able to set the active asset to it and open it in an asset editor.
+======
+======
+745cb366
+[ ]: changing the token budget doesn't update its dropdown menu until the agent runs.
+======
+======
+745cb366
+[ ]: pathux's help picker should not close a tooltip on pointer up if triggered by multitouch. it should instead register a global pointer down handler to close it (don't block the pointer down going to its other consumers). there should be a backup timer to close the tooltip after 30 seconds.
+======
+======
+745cb366
+[ ]: write a report on the potential for letting the user hook custom actions into various bits of the UX: a custom action is a traditional tool command macro, which includes a new tool to invoke the agent.
+======
+======
+745cb366
+[ ]: (macro report, open question) The ux affordance to indicate a macro is executing to the user. Since macros can involve agent calls they can be asyncrounous, and locking the whole UX will not always be feasible for if the agent needs to ask the user a question.
+======
+======
+745cb366
+[ ]: (macro report, open question) would be nice to have a 'preview' mode. would it be better to use the user's existing repo for this and revert via git on cancel, or should we clone the project repo?
+======
+======
+745cb366
+[ ]: (macro report, open question) a dialog with unset tool inputs will be shown to the user on macro invocation?
+======
+======
+745cb366
+[ ]: Macro Editor: should let users connect tool outputs to tool inputs, set values for tool inputs, etc.
+======
+======
+745cb366
+[ ]: Feature Goals: all context menus have '...add macro' and '...create new macro' items.
+======
+======
+745cb366
+[ ]: Feature Goals: right-clicking on context menu items lets you change their order.
+======
+======
+92173447
+[ ]: clicking a project in the recent projects menu doesn't open it
+======
+======
+83747514
+[ ]: notifications still sometimes show text lines on top of each other in a tangled mess
+======
+======
+83747514
+[ ]: notifications popup show open below the notifications icon when clicking it, right now it shows up a few hundred pixels away.
+======
+======
+83747514
+[ ]: when clicking a task in the tasks editor that's done and has an assoicated asset it should open the asset in the asset editor.
+======
+======
+83747514
+[ ]: tasks editor should have an 'only running' checkbox. also split it's header into two rows.
+======
+======
+83747514
+[ ]: After telling the agent to approve all artwork with approve_assets tool there are still assets in the 'Awaiting approval' document subtree
+======
+======
+83747514
+[ ]: task graph editor needs a button to relayout the graph to a prettier and more readable layout.
+======
+======
+83747514
+[ ]: split the convo editor's header into two rows
+======
+======
+83747514
+[ ]: create a new editor to view the agent's final system prompt. this should be a hidden editor created via a / command palette command.
+======
+======
+83747514
+[ ]: create a 'recursively approve and generate assets' command that recursively approves all rendered assets, runs the pipeline, and repeats until all assets have generated. put it in a new 'edit' menu that sits between view and help.
+======
+======
+5b964c17
+[x]: changing the token budget doesn't update its dropdown menu until the agent runs.
+======
+======
+5b964c17
+[x]: pathux's help picker should not close a tooltip on pointer up if triggered by multitouch.
+======
+======
+5b964c17
+[x]: clicking a project in the recent projects menu doesn't open it
+======
+======
+5b964c17
+[x]: notifications still sometimes show text lines on top of each other in a tangled mess
+======
+======
+5b964c17
+[x]: notifications popup show open below the notifications icon when clicking it.
+======
+======
+5b964c17
+[x]: when clicking a task in the tasks editor that's done and has an assoicated asset it should open the asset in the asset editor.
+======
+======
+5b964c17
+[x]: tasks editor should have a 'only running' checkbox. also split it's header into two rows.
+======
+======
+5b964c17
+[x]: task graph editor needs a button to relayout the graph to a prettier and more readable layout.
+======
+======
+5b964c17
+[x]: split the convo editor's header into two rows
+======
+======
+5b964c17
+[x]: create a new editor to view the agent's final system prompt.
+======
+======
+5b964c17
+[x]: create a 'recursively approve and generate assets' command that recursively approves all rendered assets.
+======
+======
+ee53d7e4
+[ ]: rename coverage editor to 'shot coverage'
+======
+======
+ee53d7e4
+[ ]: right clicking on a node in the branches editor should popup a context menu with 'go to script' that will show the story node in a script editor.
+======
+======
+ee53d7e4
+[ ]: remove the 'clear' button in the convo editor.
+======
+======
+ee53d7e4
+[ ]: when the agent makes changes to shot coverage it should refresh the coverage editor
+======
+======
+ee53d7e4
+[ ]: the multichoice picking tool sometimes tells the agent 'no answer' when the user has picked an option.
+======
+======
+ee53d7e4
+[ ]: make agent threads resumable. the user should be given the option to compact the thread history.
+======
+======
+ee53d7e4
+[ ]: give the report difficult agent dialog a field where the debug agent can report progress or other updates.
+======
+======
+ee53d7e4
+[ ]: also add a stop button to the report difficult agent dialog.
+======
+======
+ee53d7e4
+[ ]: overlapping notifications popup is still not fixed, you will have to run a headed test and take screenshots yourself to fix it.
+======
+======
+ee53d7e4
+[ ]: the model api error card thingy should have 'stop and try and figure what went wrong' be the first option before the models.
+======
+======
+ee53d7e4
+[ ]: the tokens counter's tooltip should be reworked so it's more readable for average users instead of devs.
+======
+======
+80cd62d1
+[ ]: execute docs/plans/watching-and-stopping-an-agent-report.md -- progress and a stop button for the report difficult agent dialog.
+======
+======
+80cd62d1
+[ ]: the report difficult agent dialog should be clearer about the user needing to paste the detailed report at the end, use red or yellow text for this.
+======
+======
+47ed9031
+[ ]: the play editor isn't updated when new shows are created
+======
+======
+b810419b
+[ ]: the new install git hub workflow feature should tell the user how to enable the page on github pages, looks like they have to navigate to the settings and select the gh-pages branch manually. also if the user asks the agent how to do this it should be able to answer.
+======
+======
+69cddc32
+[ ]: when the tasks editor pops up in a floating editor it should have 'only running' checkbox on.
+======
+======
+69cddc32
+[ ]: clicking the pipeline stop button should also stop the recursive approve and generate loop if it doesn't already.
+======
+======
+69cddc32
+[ ]: double checking a shot in the coverage editor should show the shots asset in the asset editor. same with double clicking the shot in owning scene's subtree of shots in the document editor.
+======
+======
+69cddc32
+[ ]: add a search bar to the document tree. it should act as a filter for the tree.
+======
+======
+69cddc32
+[ ]: alphabetically sort the assets subtrees in the document tree
+======
+======
+69cddc32
+[ ]: the regenerate button in the asset editor should not error if it cannot be recreated in one task and inform the user to run the pipeline, instead it should pop up a dialog asking if they want to run the whole pipeline.
+======
+======
+69cddc32
+[ ]: the 'x' icon in floating editors is too small
+======
+======
+69cddc32
+[ ]: the complete ux state should be saved in projects not just the layout, e.g. active assets scenes wiki pages etc. this should be error-tolerant since the user may update the project repo on their own outside the desktop app.
+======
+======
+69cddc32
+[ ]: add a 'needs approval' icon next to the notification icon. it should dropdown a list of assets that need approval, clicking one should show it in the asset editor. when approved the asset should be removed from the list, and added back when stale.
+======
+======
+49731be0
+[ ]: the story editor should show script line numbers
+======
+======
+49731be0
+[ ]: right clicking a script line should popup a context menu with 'edit with agent' that shows convo editor in a different screen area and creates a new thread if the current one isn't empty, and prefills it with the scene and line number.
+======
+======
+49731be0
+[ ]: assets that failed to generate should have a reason shown in the asset editor.
+======
+======
+49731be0
+[ ]: when an asset editor is showing the more recent asset of a slot, and the pipeline generates a new asset for that slot, the editor should show the new asset automatically.
+======
+======
+49731be0
+[ ]: the task graph should have a searchable list of asset slots, clicking one lets you see just the graph uses to generate the slot. it should arrange the nodes in a nice manner.
+======
+======
+49731be0
+[ ]: the asset editor for failed shots should have a 'fix with agent' button that shows the convo editor with a new thread (if current thread isn't empty) and a prompt for the agent to fix the asset prefilled.
+======
+======
+49731be0
+[ ]: do not use sugiyama layout for the global task graph view - it might work for individual asset subgraphs, so use it for those and we'll try it.
+======
+======
+49731be0
+[ ]: clicking on a scene should show it in any open play editors
+======
+======
+49731be0
+[ ]: clicking on a shot in the coverage editor (or the document tree) should show it in the play editor.
+======
+======
+81c5f1fd
+[x]: rename coverage editor to 'shot coverage'
+======
+======
+81c5f1fd
+[x]: remove the 'clear' button in the convo editor.
+======
+======
+70032ced
+[x]: alphabetically sort the assets subtrees in the document tree
+======
+======
+a6ef04fa
+[x]: the 'x' icon in floating editors is too small
+======
+======
+6c759c30
+[x]: when the tasks editor pops up in a floating editor it should have 'only running' checkbox on.
+======
+======
+938ca965
+[x]: add a search bar to the document tree. it should act as a filter for the tree.
+======
+======
+3b9c7281
+[x]: the model api error card thingy should have 'stop and try and figure what went wrong' be the first option before the models.
+======
+======
+3b9c7281
+[x]: the tokens counter's tooltip should be reworked so it's more readable for average users instead of devs.
+======
+======
+03dc19a3
+[x]: the story editor should show script line numbers
+======
+======
+c5b58807
+[x]: assets that failed to generate should have a reason shown in the asset editor.
+======
+======
+32c0624f
+[x]: when an asset editor is showing the more recent asset of a slot, and the pipeline generates a new asset for that slot, the editor should show the new asset automatically.
+======
+======
+ddea20d9
+[x]: clicking the pipeline stop button should also stop the recursive approve and generate loop if it doesn't already.
+======
+======
+a549fd81
+[x]: double checking a shot in the coverage editor should show the shots asset in the asset editor.
+======
+======
+b32c27e6
+[x]: right clicking on a node in the branches editor should popup a context menu with 'go to script' that will show the story node in a script editor.
+======
+======
+33cd3d65
+[x]: the play editor isn't updated when new shows are created
+======
+======
+33cd3d65
+[x]: clicking on a scene should show it in any open play editors
+======
+======
+33cd3d65
+[x]: clicking on a shot in the coverage editor (or the document tree) should show it in the play editor.
+======
+======
+9e974e4b
+[x]: when the agent makes changes to shot coverage it should refresh the coverage editor
+======
+======
+fa80973a
+[x]: the regenerate button in the asset editor should not error if it cannot be recreated in one task and inform the user to run the pipeline, instead it should pop up a dialog asking if they want to run the whole pipeline.
+======
+======
+a2f66664
+[x]: the new install git hub workflow feature should tell the user how to enable the page on github pages.
+======
+======
+08f46490
+[x]: right clicking a script line should popup a context menu with 'edit with agent'.
+======
+======
+08f46490
+[x]: the asset editor for failed shots should have a 'fix with agent' button.
+======
+======
+45187012
+[x]: the multichoice picking tool sometimes tells the agent 'no answer' when the user has picked an option.
+======
+======
+f7e27886
+[x]: overlapping notifications popup is still not fixed. note it needs fairly long notification text to happen.
+======
+======
+a4a20cc0
+[x]: the task graph should have a searchable list of asset slots, clicking one lets you see just the graph uses to generate the slot.
+======
+======
+a4a20cc0
+[x]: do not use sugiyama layout for the global task graph view.
+======
+======
+971f0752
+[x]: the complete ux state should be saved in projects not just the layout.
+======
+======
+013a0f06
+[x]: make agent threads resumable. the user should be given the option to compact the thread history.
+======
+======
+37d24a76
+[ ]: swap the 'edit' and 'view' menus in the menubar
+======
+======
+37d24a76
+[ ]: see if you can style the scrollbars.
+======
+======
+37d24a76
+[ ]: pressing ctrl +/- should increase/decrease text size (presumably via whatever api electron exposes to alter devicePixelRatio?).
+======
+======
+37d24a76
+[ ]: right clicking a scene should have an 'edit in agent' that prefills the agent message box with 'edit [scene id] '.
+======
+======
+37d24a76
+[ ]: review the text in the run pipeline dialog.
+======
+======
+37d24a76
+[ ]: make sure the debug agent editor has text warning the user about token cost.
+======
+======
+37d24a76
+[ ]: typing '/' in the convo editor should show available skills with proper autocomplete semantics
+======
+======
+37d24a76
+[ ]: right clicking on assets/shots/locations/etc should have a 'copy [type] id' in the context menu that copies the id to the clipboard.
+======
+======
+37d24a76
+[ ]: double clicking a shot in the shot coverage editor should make it active in the asset editor.
+======
+======
+37d24a76
+[ ]: change the command palette hotkey from / to ctrl-shift-p
+======
+======
+37d24a76
+[ ]: right-clicking context menu in the document tree (and ux in the asset editor) should check if an asset is approved and if so have a 'un-approve' item instead of 'approve'. Make sure to update all the context menus in the document tree with an 'approve' item.
+======
+======
+5be93e5f
+[ ]: clicking the model name in the main menu bar should let you select the model
+======
+======
+5be93e5f
+[ ]: you should be able to click 'accept' on old versions of assets, in which case the existing asset and its prompts will become stale and the old one will be set at the latest one in the slot.
+======
+======
+5be93e5f
+[ ]: the asset editor should have a download button for the rendered image
+======
+======
+96bb10a5
+[ ]: the node editor doesn't redraw itself after being resized by the user
+======
+======
+96bb10a5
+[ ]: create a delete hotkey in the node editor for deleting nodes
+======
+======
+96bb10a5
+[ ]: the unapproved assets subtree in the document tree should not show stale assets
+======
+======
+96bb10a5
+[ ]: create a separate 'stale' subtree instead
+======
+======
+96bb10a5
+[ ]: clicking a shot in the document tree should make it active in the gen graph editor if a graph is bound to it
+======
+======
+96bb10a5
+[x]: add a 'create shot graph' context menu entry when right clicking asset slots
+======
+======
+96bb10a5
+[ ]: make the gen graph editor match the rest of the app's dark theming.
+======
+======
+96bb10a5
+[ ]: the pending approval dropdown thingy in the main menu bar should not show stale assets.
+======
+======
+96bb10a5
+[ ]: the GenTemplate node's a/b/c sockets should be renamed varA varB varC
+======
+======
+96bb10a5
+[ ]: the document tree should have a gen graph subtree
+======
+======
+d9e3b7e1
+[ ]: editing a node property in the gen graph editor is slow
+======
+======
+a4b5987d
+[ ]: the gen graph editor should have a button to view its associated asset if it has one in the asset editor
+======
+======
+a4b5987d
+[ ]: when editing text properties in the gen graph editor they should only commit when the textbox loses focus or the user presses enter.
+======
+======
+64859b0f
+[x]: swap the 'edit' and 'view' menus in the menubar
+======
+======
+64859b0f
+[x]: right clicking a scene should have an 'edit in agent' that prefills the agent message box with 'edit [scene id] '.
+======
+======
+64859b0f
+[x]: right clicking on assets/shots/locations/etc should have a 'copy [type] id' in the context menu that copies the id to the clipboard.
+======
+======
+64859b0f
+[x]: change the command palette hotkey from / to ctrl-shift-p
+======
+======
+64859b0f
+[x]: right-clicking context menu in the document tree (and ux in the asset editor) should check if an asset is approved and if so have a 'un-approve' item instead of 'approve'.
+======
+======
+64859b0f
+[x]: clicking the model name in the main menu bar should let you select the model
+======
+======
+64859b0f
+[x]: the node editor doesn't redraw itself after being resized by the user
+======
+======
+64859b0f
+[x]: create a delete hotkey in the node editor for deleting nodes
+======
+======
+64859b0f
+[x]: the unapproved assets subtree in the document tree should not show stale assets
+======
+======
+64859b0f
+[x]: create a separate 'stale' subtree instead
+======
+======
+64859b0f
+[x]: clicking a shot in the document tree should make it active in the gen graph editor if a graph is bound to it
+======
+======
+64859b0f
+[x]: make the gen graph editor match the rest of the app's dark theming.
+======
+======
+64859b0f
+[x]: the pending approval dropdown thingy in the main menu bar should not show stale assets.
+======
+======
+64859b0f
+[x]: the GenTemplate node's a/b/c sockets should be renamed varA varB varC
+======
+======
+64859b0f
+[x]: the document tree should have a gen graph subtree
+======
+======
+64859b0f
+[x]: the gen graph editor should have a button to view its associated asset if it has one in the asset editor
+======
+======
+64859b0f
+[x]: when editing text properties in the gen graph editor they should only commit when the textbox loses focus or the user presses enter.
+======
+======
+7dc2c18d
+[ ]: the gen graph editor should show the name of the asset referencing the shot
+======
+======
+33df8037
+[ ]: gen graph editor should have a 'regenerate' button that runs the pipeline
+======
+======
+c2d9db57
+[ ]: when showing things in editors (e.g. double clicking shots in shot coverage editor to show the shot in the asset editor) the largest available non-document-tree-holding area should be used according to the normal editor swapping rules. currently double clicking a shot swaps it with the document tree editor.
+======
+======
+c2d9db57
+[ ]: you should be able to edit the characters list in the shot coverage editor's 'in this shot' section.
+======
+======
+c2d9db57
+[ ]: you should also be able to disable the enforcement of characters appearing in the shot altogether.
+======
+======
+c2d9db57
+[ ]: make it so you can select the shot variant in the shot coverage editor too.
+======
+======
+c2d9db57
+[ ]: if the active asset in the asset editor is blocked a red question mark icon should display next to the task button in the header, with a tooltip explaining to click on the task button to see what's blocking the task.
+======
+======
+c2d9db57
+[ ]: clicking the notification button can take a while to pop up notifications, add support for paging so we're not instantiating all of them at once into the DOM.
+======
+======
+4f2d15d7
+[x]: typing '/' in the convo editor should show available skills with proper autocomplete semantics
+======
+======
+4f2d15d7
+[x]: when showing things in editors (e.g. double clicking shots in shot coverage editor to show the shot in the asset editor) the largest available non-document-tree-holding area should be used.
+======
+======
+4f2d15d7
+[x]: you should be able to edit the characters list in the shot coverage editor's 'in this shot' section.
+======
+======
+4f2d15d7
+[x]: you should also be able to disable the enforcement of characters appearing in the shot altogether.
+======
+======
+4f2d15d7
+[x]: make it so you can select the shot variant in the shot coverage editor too.
+======
+======
+4f2d15d7
+[x]: if the active asset in the asset editor is blocked a red question mark icon should display next to the task button in the header.
+======
+======
+4f2d15d7
+[x]: clicking the notification button can take a while to pop up notifications, add support for paging so we're not instantiating all of them at once into the DOM.
+======
+======
+4f2d15d7
+[x]: you should be able to click 'accept' on old versions of assets, in which case the existing asset and its prompts will become stale.
+======
+======
+4f2d15d7
+[x]: the asset editor should have a download button for the rendered image
+======
+======
+9344d298
+[ ]: DEFERRED: have a tour keep a record of what the author actually did while it ran, which step they were on, what they ran instead, where it diverged, and let them ask the agent about it.
+======
+======
+b6080cc7
+[ ]: when the desktop app refreshes it doesn't layout to the current window size
+======
+======
+b6080cc7
+[ ]: in the project editor the text/vision model ids should be configurable
+======
+======
+b6080cc7
+[ ]: the text model selector should query gemini for latest models (if a gemini key exists) and should also include openrouter models.
+======
+======
+b6080cc7
+[ ]: use an agent to write a feature requirements report for a new git editor pane. consult the frontend design skill to help you design the overall workflows, think about what users will need here.
+======
+======
+b6080cc7
+[ ]: the unsaved work on exit dialog should highlight an editor with the unsaved work
+======
+======
+b6080cc7
+[ ]: create a 'save all' command in the main menu
+======
+======
+b6080cc7
+[ ]: the task pane should show what a given task is currently doing (e.g. 'retry 1 of x') there seems to be plenty of room in task boxes for a status line.
+======
+======
+b6080cc7
+[ ]: think about what other ux from the assets editor we should replicate in the page editor
+======
+======
+b6080cc7
+[ ]: clicking stop twice on the pipeline should pop up a dialog asking if you want to abort the active tasks, if used affirms active tasks are aborted.
+======
+======
+b6080cc7
+[ ]: in the convo editor, the edit and write tools should show a diff of changes, truncated at 100 lines.
+======
+======
+864d67d0
+[ ]: the report difficult agent editor should have somewhere for users to input feedback prior to running the agent for the first time.
+======
+======
+2ee9d268
+[ ]: Add a way to select lines in the script editor, consult the frontend design skill
+======
+======
+2ee9d268
+[ ]: right clicking on story document subtree item should have a 'sort in topological order' option
+======
+======
+2ee9d268
+[ ]: make sure all model picking menus are sorted alphabetically
+======
+======
+2ee9d268
+[ ]: enable auto search menu mode for model picking menus (there's a setting in dropbox for that).
+======
+======
+2ee9d268
+[ ]: add a ... menu in page header that includes an item to open the page's associated asset in the asset editor.
+======
+======
+2ee9d268
+[ ]: Add an option in the play pane header to show all dialog bubbles at once.
+======
+======
+2ee9d268
+[ ]: reserve space in the page editor's notification box (that's below the header) for 3 lines of text, the goal is to prevent most layout jank.
+======
+======
+941b1c2d
+[ ]: the page editor should show the final bubbles when editing, with the existing two handles drawn on top.
+======
+======
+941b1c2d
+[ ]: add a project option to show the names of characters in speech bubbles (not including the narrator). this option should be overridable per-bubble.
+======
+======
+867afa2b
+[ ]: Add a way to delete lines in the script editor, consult the frontend design skill
+======
+======
+867afa2b
+[ ]: right clicking on the scene document subtree's header item should have a 'sort in topological order' that replaces this space should instead pop up inside it without modifying the bounds.
+======
+======
+867afa2b
+[ ]: add zoom in/out options to the view menu. the goal is to increase/decrease text size, similar to how desktop browsers do this on ctrl-+/- zoom by modifying devicePixelRatio.
+======
+======
+6daa2004
+[x]: in the project editor the text/vision model ids should be configurable
+======
+======
+6daa2004
+[x]: the text model selector should query gemini/anthropic for latest models (if a gemini key exists)
+======
+======
+6daa2004
+[x]: use an agent to write a feature requirements report for a new git editor pane.
+======
+======
+6daa2004
+[x]: the unsaved work on exit dialog should highlight an editor with the unsaved work
+======
+======
+6daa2004
+[x]: create a 'save all' command in the main menu
+======
+======
+6daa2004
+[x]: the task pane should show what a given task is currently doing (e.g. 'retry 1 of x')
+======
+======
+6daa2004
+[x]: clicking stop twice on the pipeline should pop up a dialog asking if you want to abort the active tasks.
+======
+======
+6daa2004
+[x]: in the convo editor, the edit and write tools should show a diff of changes, truncated at 100 lines.
+======
+======
+6daa2004
+[x]: the report difficult agent editor should have somewhere for users to input feedback prior to running the agent for the first time.
+======
+======
+6daa2004
+[x]: Add a way to delete lines in the script editor, consult the frontend design skill
+======
+======
+6daa2004
+[x]: right clicking on the scene document subtree's header item should have a 'sort in topological order'
+======
+======
+6daa2004
+[x]: make sure all model picking menus are sorted alphabetically
+======
+======
+6daa2004
+[x]: enable auto search menu mode for model picking menus.
+======
+======
+6daa2004
+[x]: add a ... menu in page header that includes an item to open the page's associated asset in the asset editor.
+======
+======
+6daa2004
+[x]: Add an option in the play pane header to show all dialog bubbles at once.
+======
+======
+6daa2004
+[x]: reserve space in the page editor's notification box (that's below the header) for 3 lines of text.
+======
+======
+6daa2004
+[x]: the page editor should show the final bubbles when editing, with the existing two handles drawn on top.
+======
+======
+6daa2004
+[x]: add a project option to show the names of characters in speech bubbles (not including the narrator).
+======
+======
+6daa2004
+[x]: add zoom in/out options to the view menu. the goal is to increase/decrease text size.
+======
+======
+6eebe260
+[ ]: Right clicking on a folder in the wiki document subtree should have a 'add new folder' command. Same is also true of file tree mode.
+======
+======
+6eebe260
+[ ]: File tree should support multiselect
+======
+======
+6eebe260
+[ ]: Add copy/cut/paste context menu entries to file tree and wiki subtree
+======
+======
+6eebe260
+[ ]: Add support for moving files/folders in the wiki subtree and file tree. Must be undoable
+======
+======
+6eebe260
+[ ]: Right clicking on folders in wiki subtree & file tree should also have a 'new file' command.
+======
+======
+6eebe260
+[ ]: Add support for renaming wiki files
+======
+======
+6eebe260
+[ ]: Label undo/redo entries in the edit menu with what's being undone/redone.
+======
+======
+6eebe260
+[ ]: Numbered lists in the rich text editor never reset to 1 during rendering, they do however do so in the raw markdown file.
+======
+======
+9b349df7
+[x]: Label undo/redo entries in the edit menu with what's being undone/redone.
+======
+======
+9f40b71f
+[x]: Numbered lists in the rich text editor never reset to 1 during rendering.
+======
+======
+846fa624
+[x]: Right clicking on a folder in the wiki document subtree should have a 'add new folder' command.
+======
+======
+846fa624
+[x]: Right clicking on folders in wiki subtree & file tree should also have a 'new file' command.
+======
+======
+12aad2d7
+[x]: File tree should support multiselect
+======
+======
+acf0f8de
+[x]: Add copy/cut/paste context menu entries to file tree and wiki subtree
+======
+======
+acf0f8de
+[x]: Add support for moving files/folders in the wiki subtree and file tree.
+======
+======
+23b68b16
+[x]: Add support for renaming wiki files
+======
+======
+b71134f3
+[ ]: Add an alt-tab recent open history to wiki pane.
+======
+======
+b71134f3
+[ ]: The history pane fails to detect the remote origin ('shared copies') for c:/story/project1 (it does detect the submodule wiki's origin).
+======
+======
+b71134f3
+[ ]: Clicking a choice item in user question dialog in the convo editor that's already selected should not de-select it unless it's explicitly multi-select.
+======
+======
+b71134f3
+[ ]: Approving an older asset doesn't appear to properly make it active for its slot.
+======
+======
+b71134f3
+[ ]: Clicking 'apply answers' when editing character/location/etc yaml forms should also save the document.
+======
+======
+b71134f3
+[ ]: Pressing space when the cursor is at the end of a link should insert the space outside the link.
+======
+======
+b71134f3
+[ ]: When creating a new location the cursor cannot be set after the yaml widget making the document uneditable.
+======
+======
+90259fd8
+[ ]: Clicking various things in the script editor causes the scroll to jump
+======
+======
+04b1d74a
+[ ]: When editing an empty file with a yaml form the cursor cannot be set after the yaml widget, making the document uneditable.
+======
+======
+dd2d290b
+[x]: Add an alt-tab recent open history to wiki pane.
+======
+======
+dd2d290b
+[x]: The history pane fails to detect the remote origin ('shared copies') for c:/story/project1.
+======
+======
+dd2d290b
+[x]: Clicking a choice item in user question dialog in the convo editor that's already selected should not de-select it unless it's explicitly multi-select.
+======
+======
+dd2d290b
+[x]: Approving an older asset doesn't appear to properly make it active for its slot.
+======
+======
+dd2d290b
+[x]: Clicking 'apply answers' when editing character/location/etc yaml forms should also save the document.
+======
+======
+dd2d290b
+[x]: Clicking various things in the script editor causes the scroll to jump
+======
+======
+dd2d290b
+[x]: Pressing space when the cursor is at the end of a link should insert the space outside the link.
+======
+======
+dd2d290b
+[x]: When editing an empty file with a yaml form the cursor cannot be set after the yaml widget, making the document uneditable.
+======
+======
+6328958e
+[ ]: The asset pane should show more detailed errors similar to how the page pane does.
