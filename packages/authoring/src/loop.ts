@@ -17,7 +17,7 @@
 import { z } from 'zod';
 import { budgetTokens, charge, DEFAULT_BUDGET, type BudgetChoice } from '@vn/types';
 import { RetryableProviderError } from '@vn/util';
-import { faultKind, type FaultKind } from '@vn/providers';
+import { faultKind, type FaultKind, type ReplyHalt } from '@vn/providers';
 import type {
   AgentAction,
   AgentBackend,
@@ -867,6 +867,7 @@ export class Agent {
       }
 
       const actions = turn.actions ?? [];
+      if (turn.halt) return this.halted(turn, turn.halt, emit, events);
       // A cut-off reply that called no tools would otherwise end the turn as its answer, which is
       // an empty message when the limit went on reasoning. A cut-off call still gets answered below
       if (turn.cutOffAt !== undefined && actions.length === 0) {
@@ -893,10 +894,14 @@ export class Agent {
       // Every call is answered, including calls a stop request arrived during: a `tool_use` the
       // transcript never answers is a request the model's own API refuses to continue. A tool
       // that throws therefore becomes an error observation rather than an escaped exception.
-      for (const action of actions) {
+      for (const [i, action] of actions.entries()) {
         let observation: string;
         try {
-          observation = await this.dispatch(action.tool, action.args, emit);
+          // Only the last call can be incomplete, and half its arguments can still pass the schema
+          observation =
+            turn.cutOffAt !== undefined && i === actions.length - 1
+              ? this.refuseCutCall(action, turn.cutOffAt, emit)
+              : await this.dispatch(action.tool, action.args, emit);
         } catch (err) {
           const reason = failureText(err);
           emit({
@@ -1022,14 +1027,12 @@ export class Agent {
     emit: (event: AgentEvent) => void,
     events: AgentEvent[],
     partial = '',
+    advice = 'Say “continue” to keep going, or raise the turn budget.',
   ): RunResult {
     const written = this.editedPaths.size
       ? ` Written since the last commit: ${[...this.editedPaths].join(', ')}.`
       : ' Nothing has been written since the last commit.';
-    const note = `${why}${written} Say “continue” to keep going, or raise the turn budget.`.replace(
-      /\s+/g,
-      ' ',
-    );
+    const note = `${why}${written} ${advice}`.replace(/\s+/g, ' ');
     const text = partial.trim() ? `${partial.trimEnd()}\n\n${note}` : note;
     this.append({ role: 'assistant', content: text });
     emit({ type: 'final', text });
@@ -1052,6 +1055,52 @@ export class Agent {
       `${limit.toLocaleString()} tokens, reasoning included, ` +
       (partial.trim() ? 'before it finished.' : 'before it wrote anything.');
     return this.ranOut(why, emit, events, partial);
+  }
+
+  /**
+   * Ends a turn whose reply the vendor halted. Its calls are not run, and its blocks are not filed,
+   * so no call is left owing an answer. A refused reply's text is dropped too, because the vendor
+   * asks for partial output to be discarded.
+   */
+  private halted(
+    turn: AgentTurn,
+    halt: ReplyHalt,
+    emit: (event: AgentEvent) => void,
+    events: AgentEvent[],
+  ): RunResult {
+    const full = halt.why === 'contextFull';
+    const reason = full ? 'the context window is full' : 'the model provider declined the request';
+    for (const { tool, args } of turn.actions ?? []) emit({ type: 'blocked', tool, reason, args });
+    if (full) {
+      return this.ranOut(
+        `The conversation has filled the model's context window, so its reply was cut short.`,
+        emit,
+        events,
+        turn.final ?? turn.message ?? '',
+        'Compact the conversation or start a new one.',
+      );
+    }
+    return this.ranOut(
+      `The model provider declined this request.${halt.detail ? ` It said: “${halt.detail}”` : ''}`,
+      emit,
+      events,
+      '',
+      'Reword the request, or switch to another model.',
+    );
+  }
+
+  /** Answers a call the output limit may have truncated, without running it. */
+  private refuseCutCall(
+    action: AgentAction,
+    limit: number,
+    emit: (event: AgentEvent) => void,
+  ): string {
+    const reason = `the reply was cut off at its output limit of ${limit.toLocaleString()} tokens`;
+    emit({ type: 'blocked', tool: action.tool, reason, args: action.args });
+    return (
+      `Error: "${action.tool}" was not run: ${reason}, so its arguments may be incomplete. ` +
+      `Send the call again, split into smaller ones if it was long.`
+    );
   }
 
   /** What the next step may produce: the rest of the turn budget, but at least `MIN_STEP_OUTPUT`. */

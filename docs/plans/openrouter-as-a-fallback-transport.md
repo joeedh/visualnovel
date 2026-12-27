@@ -420,7 +420,11 @@ dependency, so `EXTERNAL` in `scripts/aliases.mjs` and the desktop bundle are un
   other `provider` preferences are.
 - **No OpenRouter-specific model listing for chat**, no price table for chat (the
   credentials plan owns dollars), no `usage.cost` read even though OpenRouter reports one.
-- **No streaming**, no `:online`, no `:nitro` variants, no `:batch` variants.
+- **No streaming to the author**, no `:online`, no `:nitro` variants, no `:batch`
+  variants. The chat backend does stream on the wire, since December 2026, and reassembles
+  the whole message before returning it: Node's `fetch` gives up on a response whose
+  headers take five minutes, which a 64,000-token reply can exceed, and the retry policy
+  then resent it.
 - **Tool search / `defer`** stays Anthropic-native only.
 - **The four-vendors plan's `ChatBlock` vocabulary** is not adopted here; see the next
   section.

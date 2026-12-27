@@ -29,7 +29,8 @@ import {
 } from '../backend.js';
 import { captureRequest, type Capture } from './capture.js';
 import { CACHE_TTL_MS } from './convo-request.js';
-import { OpenRouterError, postOpenRouter, reference, type FetchImpl } from './openrouter-common.js';
+import { OpenRouterError, reference, type FetchImpl } from './openrouter-common.js';
+import { streamOpenRouter } from './openrouter-stream.js';
 import { callWithRetry } from './transient.js';
 
 export const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
@@ -215,17 +216,41 @@ function usageOf(res: unknown, estimated: boolean): TokenUsage | undefined {
   };
 }
 
-/** The assistant message of a reply, and its two projections. `arguments` arrives as a JSON string. */
+/**
+ * The message with its last tool call's arguments replaced by `{}` when they are not JSON. A reply
+ * stopped at the output limit ends partway through them, and the message is echoed on every later
+ * step, where a vendor that parses the arguments would refuse the conversation.
+ */
+function closeCutCall(message: WireMessage): WireMessage {
+  const calls = (message.tool_calls ?? []) as { function?: { arguments?: unknown } }[];
+  const last = calls[calls.length - 1];
+  const raw = last?.function?.arguments;
+  if (!last || typeof raw !== 'string') return message;
+  try {
+    JSON.parse(raw);
+    return message;
+  } catch {
+    const closed = { ...last, function: { ...last.function, arguments: '{}' } };
+    return { ...message, tool_calls: [...calls.slice(0, -1), closed] };
+  }
+}
+
+/**
+ * The assistant message of a reply, and its two projections. `arguments` arrives as a JSON string.
+ * `cut` says the caller reports the cut-off, so an unfinished last call is read rather than refused.
+ */
 function readReply(
   res: unknown,
   wireId: string,
+  cut = false,
 ): { text: string; toolCalls: ToolCall[]; message: WireMessage } {
   const choice = (res as { choices?: unknown[] } | null)?.choices?.[0] as
     { message?: WireMessage } | undefined;
-  const message = choice?.message;
-  if (!message || typeof message !== 'object') {
+  const received = choice?.message;
+  if (!received || typeof received !== 'object') {
     throw new ProviderError(`OpenRouter returned no message (${wireId})`);
   }
+  const message = cut ? closeCutCall(received) : received;
   const text = typeof message.content === 'string' ? message.content : '';
   const calls = (message.tool_calls ?? []) as {
     id?: unknown;
@@ -323,7 +348,7 @@ export function createOpenRouterChat(
       });
       try {
         return await callWithRetry(what, () =>
-          postOpenRouter(fetchImpl, OPENROUTER_CHAT_URL, apiKey, body),
+          streamOpenRouter(fetchImpl, OPENROUTER_CHAT_URL, apiKey, body),
         );
       } catch (err) {
         await capture.failed(err);
@@ -372,7 +397,8 @@ export function createOpenRouterChat(
       const messages = messagesOf(req);
       const limit = outputLimit(req.maxOutput);
       const res = await send(() => bodyOf(messages, tools, limit));
-      const { text, toolCalls, message } = readReply(res, wireId);
+      const cut = finishReason(res) === 'length';
+      const { text, toolCalls, message } = readReply(res, wireId, cut);
       // The whole message is echoed next step: `reasoning_details` must go back unmodified for
       // the model to continue reasoning across a tool call
       return {
@@ -380,7 +406,7 @@ export function createOpenRouterChat(
         toolCalls,
         usage: usageOf(res, estimated),
         raw  : [message],
-        ...(finishReason(res) === 'length' ? { cutOffAt: limit } : {}),
+        ...(cut ? { cutOffAt: limit } : {}),
       };
     },
   };

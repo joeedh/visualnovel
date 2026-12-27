@@ -8,21 +8,25 @@ import {
   type ChatReply,
   type ChatRequest,
   type ChatToolReply,
+  type ReplyHalt,
   type TokenUsage,
   type ToolSchema,
 } from '../backend.js';
 import { captureRequest } from './capture.js';
 import { buildConvoRequest, CACHE_TTL_MS } from './convo-request.js';
 import { imageMime } from './mime.js';
-import { callWithRetry } from './transient.js';
+import { callWithRetry, REQUEST_TIMEOUT_MS } from './transient.js';
 
 // Room for a single-shot answer. Thinking gets more because `max_tokens` caps thinking + text
 // together. A conversation call sizes its own from the request's `maxOutput`
 const MAX_TOKENS = 10_000;
 const MAX_TOKENS_THINKING = 16_000;
 
-// The SDK's default of ten minutes is shorter than a `MAX_OUTPUT_TOKENS` reply can take
-const REQUEST_TIMEOUT_MS = 30 * 60_000;
+/**
+ * A lazily-constructed `@anthropic-ai/sdk` client. Injectable because jest's CJS runtime refuses
+ * the dynamic `import()` the real one arrives through.
+ */
+export type AnthropicClient = () => Promise<any>;
 
 /**
  * What the response says it cost. Cache reads and cache writes are billed input, so they are
@@ -42,6 +46,17 @@ function usageOf(res: any): TokenUsage | undefined {
     ...(cacheRead === undefined ? {} : { cacheRead }),
     ...(cacheWrite === undefined ? {} : { cacheWrite }),
   };
+}
+
+/**
+ * The halt a `stop_reason` stands for, if any. Read from `stop_reason` alone, because a refusal's
+ * `stop_details` and its `explanation` may both be null.
+ */
+function haltOf(res: any): ReplyHalt | undefined {
+  if (res.stop_reason === 'model_context_window_exceeded') return { why: 'contextFull' };
+  if (res.stop_reason !== 'refusal') return undefined;
+  const detail = res.stop_details?.explanation;
+  return { why: 'refused', ...(typeof detail === 'string' && detail ? { detail } : {}) };
 }
 
 /** The two projections every caller wants out of an assistant reply, plus the blocks themselves. */
@@ -73,7 +88,7 @@ function readBlocks(res: any): {
 export function createAnthropicChat(
   apiKey: string,
   modelId: string,
-  opts: { effort?: EffortChoice; record?: boolean } = {},
+  opts: { effort?: EffortChoice; record?: boolean; client?: AnthropicClient } = {},
 ): ChatBackend {
   // Extra request fields for reasoning. `budget_tokens` is removed on current Claude models
   // (400) — the supported path is output_config.effort + adaptive thinking.
@@ -93,6 +108,7 @@ export function createAnthropicChat(
   };
   let clientPromise: Promise<any> | undefined;
   const client = async (): Promise<any> => {
+    if (opts.client) return opts.client();
     if (!clientPromise) {
       clientPromise = import('@anthropic-ai/sdk').then((mod) => {
         const Anthropic = (mod as any).default ?? mod;
@@ -203,12 +219,14 @@ export function createAnthropicChat(
         return await callWithRetry(`Claude conversation failed (${modelId})`, async () => {
           const res = await anthropic.messages.create(body);
           const { text, toolCalls, blocks } = readBlocks(res);
+          const halt = haltOf(res);
           return {
             text: text || undefined,
             toolCalls,
             usage: usageOf(res),
             raw  : blocks,
             ...(res.stop_reason === 'max_tokens' ? { cutOffAt: limit } : {}),
+            ...(halt ? { halt } : {}),
           };
         });
       } catch (err) {

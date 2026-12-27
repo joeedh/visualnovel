@@ -90,6 +90,16 @@ export interface ChatTurn {
   cache?: boolean;
 }
 
+/**
+ * Why a vendor ended a reply that asking for more output would not finish. `contextFull` means the
+ * conversation and the reply together filled the model's context window. `refused` means the
+ * vendor declined the request, and `detail` is its explanation when it gave one.
+ */
+export interface ReplyHalt {
+  why: 'contextFull' | 'refused';
+  detail?: string;
+}
+
 /** What a conversation turn returned, with enough of it kept to send back. */
 export interface ChatConvoReply extends ChatToolReply {
   /**
@@ -100,9 +110,12 @@ export interface ChatConvoReply extends ChatToolReply {
   raw: unknown[];
   /**
    * The output limit the reply ran into, when the vendor stopped it there rather than the model
-   * finishing. Reasoning counts against the same limit, so a cut-off reply can be empty.
+   * finishing. Reasoning counts against the same limit, so a cut-off reply can be empty. The last
+   * of `toolCalls` may then hold incomplete arguments and must not be run.
    */
   cutOffAt?: number;
+  /** Set when the vendor ended the reply early. None of `toolCalls` may then be run. */
+  halt?: ReplyHalt;
 }
 
 /** A conversation-shaped request: one system prompt, and the turns so far. */

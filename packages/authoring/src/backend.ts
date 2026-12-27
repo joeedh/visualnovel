@@ -10,7 +10,14 @@
 import { z } from 'zod';
 import { ProviderError } from '@vn/util';
 import { parseStructured } from '@vn/providers';
-import type { ChatBackend, ChatReply, ChatTurn, TokenUsage, ToolSchema } from '@vn/providers';
+import type {
+  ChatBackend,
+  ChatReply,
+  ChatTurn,
+  ReplyHalt,
+  TokenUsage,
+  ToolSchema,
+} from '@vn/providers';
 
 /**
  * A message in the running transcript handed to the backend.
@@ -85,8 +92,13 @@ export interface AgentTurn {
    * compared across calls. Absent means the question was not answerable, never that the cache hit.
    */
   cacheVerdict?: CacheVerdict;
-  /** The output limit the reply was cut off at, when the vendor stopped it there. */
+  /**
+   * The output limit the reply was cut off at, when the vendor stopped it there. The last of
+   * `actions` may then hold incomplete arguments, so the loop answers it without running it.
+   */
   cutOffAt?: number;
+  /** Set when the vendor ended the reply early; the loop then ends the turn and runs nothing. */
+  halt?: ReplyHalt;
 }
 
 /** Per-call settings the loop passes with a step. */
@@ -427,6 +439,7 @@ export class NativeAgentBackend implements AgentBackend {
     const reply = await this.chat.chatConversation!(request, schemas);
     const turn: AgentTurn = { raw: reply.raw };
     if (reply.cutOffAt !== undefined) turn.cutOffAt = reply.cutOffAt;
+    if (reply.halt) turn.halt = reply.halt;
     const actions = reply.toolCalls.map((c) => ({ tool: c.name, args: c.args, id: c.id }));
     if (actions.length) {
       turn.actions = actions;

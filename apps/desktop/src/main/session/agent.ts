@@ -524,11 +524,6 @@ export class AgentPart {
         this.session.model || undefined,
       );
       const turn = await backend.next(COMPACTION_SYSTEM, compactionPrompt(covered), []);
-      // A backend with nothing to call answers in `final`; `message` covers one that narrates
-      // instead, so a summary is never lost to which field it arrived in.
-      const summary = (turn.final ?? turn.message ?? '').trim();
-      if (!summary) throw new Error('the model returned no summary, so nothing was compacted');
-
       // The call's own cost is reported before the compaction lands, because `compacted` drops the
       // context figure and this event would otherwise set it again from the prefix just replaced.
       if (turn.usage) {
@@ -536,6 +531,18 @@ export class AgentPart {
         this.session.record((convo) => received(convo, event));
         this.session.deps.emitEvent(event);
       }
+
+      // The summary replaces the conversation, so part of one would lose the rest of it
+      if (turn.halt?.why === 'refused') {
+        throw new Error('the model provider declined to summarize this, so nothing was compacted');
+      }
+      if (turn.halt || turn.cutOffAt !== undefined) {
+        throw new Error('the summary was cut off before it finished, so nothing was compacted');
+      }
+      // A backend with nothing to call answers in `final`; `message` covers one that narrates
+      // instead, so a summary is never lost to which field it arrived in.
+      const summary = (turn.final ?? turn.message ?? '').trim();
+      if (!summary) throw new Error('the model returned no summary, so nothing was compacted');
 
       const { messages } = compactRange(covered, summary);
       const head = messages[0];

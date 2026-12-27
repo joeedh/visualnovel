@@ -379,6 +379,25 @@ describe('WorkspaceSession — conversation threads', () => {
     expect(read.output).toContain('give Aiko a jacket');
   });
 
+  it.each([
+    ['cut off', { cutOffAt: 64_000 }],
+    ['cut off', { halt: { why: 'contextFull' } }],
+    ['declined', { halt: { why: 'refused' } }],
+  ])('keeps the conversation when its summary is incomplete (%s, %j)', async (says, ending) => {
+    const session = sessionFor(p);
+    await session.runAgent('give Aiko a jacket');
+    const held = (session as unknown as { agent?: { transcript: readonly AgentMessage[] } }).agent!;
+    const before = [...held.transcript];
+
+    const next = () => Promise.resolve({ final: 'WHAT THE AUTHOR WANTS: a jac', ...ending });
+    (session as unknown as { buildBackend: unknown }).buildBackend = () =>
+      Promise.resolve({ kind: 'mock', next });
+    await expect(session.compactThread()).rejects.toThrow(says);
+
+    expect(held.transcript).toEqual(before);
+    expect(await session.compactRefusalFor()).toBeUndefined();
+  });
+
   it('refuses to compact nothing, and to compact twice with nothing said between', async () => {
     const session = sessionFor(p);
     expect(await session.compactRefusalFor()).toContain('Nothing has been said');

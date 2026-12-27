@@ -12,6 +12,12 @@ import { checkRequest, requestSignal } from '../requests.js';
 const ATTEMPTS = 3;
 const BASE_MS = 500;
 
+/**
+ * How long one chat request may take. A `MAX_OUTPUT_TOKENS` reply can outlast the ten minutes the
+ * Anthropic SDK allows by default.
+ */
+export const REQUEST_TIMEOUT_MS = 30 * 60_000;
+
 /** Hears one sentence per retry a call under {@link reportingRetries} makes. */
 export type RetryListener = (note: string) => void;
 

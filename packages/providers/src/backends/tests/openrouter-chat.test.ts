@@ -61,6 +61,32 @@ function said(message: Record<string, unknown>, usage?: Record<string, unknown>)
 const text = (content: string, usage?: Record<string, unknown>) =>
   said({ role: 'assistant', content }, usage);
 
+/** A whole reply as the stream the endpoint sends it as; a refusal is left as it is. */
+async function streamed(answer: Response): Promise<Response> {
+  if (answer.status !== 200) return answer;
+  const { choices, usage } = (await answer.json()) as {
+    choices: { message: Message; finish_reason?: string }[];
+    usage?: unknown;
+  };
+  const chunks = choices.map(({ message, finish_reason }) => ({
+    choices: [
+      {
+        delta: {
+          ...message,
+          ...(message.tool_calls
+            ? { tool_calls: message.tool_calls.map((c, index) => ({ ...(c as object), index })) }
+            : {}),
+        },
+        finish_reason: finish_reason ?? 'stop',
+      },
+    ],
+    usage,
+  }));
+  return new Response(
+    [...chunks.map((c) => JSON.stringify(c)), '[DONE]'].map((d) => `data: ${d}\n\n`).join(''),
+  );
+}
+
 /** A fake endpoint replaying `answers` in order, the last one repeating, and keeping what it was sent. */
 function endpoint(answers: (() => Response)[]): { fetchImpl: typeof fetch; sent: Sent[] } {
   const sent: Sent[] = [];
@@ -71,7 +97,7 @@ function endpoint(answers: (() => Response)[]): { fetchImpl: typeof fetch; sent:
       body   : JSON.parse(String(init.body)) as SentBody,
     });
     const answer = answers[Math.min(sent.length - 1, answers.length - 1)]!;
-    return Promise.resolve(answer());
+    return streamed(answer());
   }) as unknown as typeof fetch;
   return { fetchImpl, sent };
 }
@@ -109,6 +135,7 @@ describe('a plain message', () => {
       max_tokens: 16_000,
       reasoning : { effort: 'low' },
       provider  : { data_collection: 'deny' },
+      stream    : true,
     });
   });
 
@@ -390,6 +417,35 @@ describe('chatConversation', () => {
     const finished = await chat.chatConversation!({ system: '', turns }, []);
     expect(finished.cutOffAt).toBeUndefined();
   });
+
+  it('reads an unfinished last call of a cut-off reply, and refuses any other bad arguments', async () => {
+    const reply = (finish_reason: string, ...args: string[]) => {
+      const tool_calls = args.map((json, i) => ({
+        id      : `c${i}`,
+        type    : 'function',
+        function: { name: 'read_file', arguments: json },
+      }));
+      const message = { role: 'assistant', content: null, tool_calls };
+      const usage = { prompt_tokens: 5, completion_tokens: 9 };
+      return () => new Response(JSON.stringify({ choices: [{ finish_reason, message }], usage }));
+    };
+    const turns: ChatTurn[] = [{ role: 'user', content: 'a' }];
+    const ask = (answer: () => Response) =>
+      backend([answer]).chat.chatConversation!({ system: '', turns, maxOutput: 9_000 }, TOOLS);
+
+    const cut = await ask(reply('length', '{"path":"a.md"}', '{"path":"b'));
+    expect(cut.cutOffAt).toBe(9_000);
+    expect(cut.usage).toEqual({ input: 5, output: 9 });
+    expect(cut.toolCalls.map((c) => c.args)).toEqual([{ path: 'a.md' }, {}]);
+    const [echo] = cut.raw as [{ tool_calls: { function: { arguments: string } }[] }];
+    expect(echo.tool_calls.map((c) => c.function.arguments)).toEqual(['{"path":"a.md"}', '{}']);
+
+    await expect(ask(reply('tool_calls', '{"path":"b'))).rejects.toThrow('not JSON');
+    await expect(ask(reply('length', '{oops', '{}'))).rejects.toThrow('not JSON');
+    // The single-shot reply has no `cutOffAt` to warn its caller with
+    const { chat } = backend([reply('length', '{"path":"b')]);
+    await expect(chat.chatWithTools!({ prompt: 'x' }, TOOLS)).rejects.toThrow('not JSON');
+  });
 });
 
 describe('the captured request and the refusals', () => {
@@ -424,10 +480,11 @@ describe('the captured request and the refusals', () => {
     expect(down.sent).toHaveLength(3);
   });
 
-  it('refuses a reply with no message', async () => {
-    const { chat } = backend([() => new Response('{"choices":[]}', { status: 200 })]);
+  it('asks again after a stream with no reply in it, then refuses', async () => {
+    const { chat, sent } = backend([() => new Response('{"choices":[]}', { status: 200 })]);
     await expect(chat.message({ prompt: 'hi' })).rejects.toThrow(
-      'OpenRouter returned no message (anthropic/claude-opus-4.8)',
+      'OpenRouter ended the stream before the reply was finished',
     );
+    expect(sent).toHaveLength(3);
   });
 });

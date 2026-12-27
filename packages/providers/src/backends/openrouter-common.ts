@@ -1,5 +1,5 @@
 /**
- * What the two OpenRouter backends share: the error class, the data-URL reference, and one POST
+ * What the two OpenRouter backends share: the error class, the data-URL reference, and the POST
  * that turns a status code into the right error class ahead of the retry policy.
  */
 import { Buffer } from 'node:buffer';
@@ -46,33 +46,52 @@ export function reference(img: ImageInput): ImagePart {
 const UPSTREAM_REJECTED = 422;
 
 /**
- * One request, answered as parsed JSON. A 429, a 422 or a 5xx becomes a `RetryableProviderError`
- * carrying the `retry-after` the response sent; any other non-200 is an {@link OpenRouterError};
- * a body that is not JSON is a `ProviderError`. The key rides in the header and never in an error.
+ * The error for a refused request. A 429, a 422 or a 5xx is a `RetryableProviderError` carrying
+ * the `retry-after` in `headers`; any other status is an {@link OpenRouterError}.
  */
+export function refusal(status: number, said: string, headers?: Headers): ProviderError {
+  const message = `${status} OpenRouter: ${said.slice(0, ERROR_CHARS)}`;
+  if (retryableStatus(status) || status === UPSTREAM_REJECTED) {
+    const after = retryAfterMs({ headers });
+    return new RetryableProviderError(message, {
+      ...(after === undefined ? {} : { retryAfterMs: after }),
+    });
+  }
+  return new OpenRouterError(status, message);
+}
+
+/**
+ * Sends one request and answers with its response, whose body is unread. Anything but a 200 is
+ * thrown as its {@link refusal}. The key rides in the header and never in an error.
+ */
+export async function openResponse(
+  fetchImpl: FetchImpl,
+  url: string,
+  apiKey: string,
+  body: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const response = await fetchImpl(url, {
+    method : 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+    body   : JSON.stringify(body),
+    ...(signal ? { signal } : {}),
+  });
+  if (response.status !== 200) {
+    throw refusal(response.status, await response.text(), response.headers);
+  }
+  return response;
+}
+
+/** One request, answered as parsed JSON. A body that is not JSON is a `ProviderError`. */
 export async function postOpenRouter(
   fetchImpl: FetchImpl,
   url: string,
   apiKey: string,
   body: Record<string, unknown>,
 ): Promise<unknown> {
-  const response = await fetchImpl(url, {
-    method : 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-    body   : JSON.stringify(body),
-  });
+  const response = await openResponse(fetchImpl, url, apiKey, body);
   const said = await response.text();
-
-  if (response.status !== 200) {
-    const message = `${response.status} OpenRouter: ${said.slice(0, ERROR_CHARS)}`;
-    if (retryableStatus(response.status) || response.status === UPSTREAM_REJECTED) {
-      const after = retryAfterMs({ headers: response.headers });
-      throw new RetryableProviderError(message, {
-        ...(after === undefined ? {} : { retryAfterMs: after }),
-      });
-    }
-    throw new OpenRouterError(response.status, message);
-  }
 
   try {
     return JSON.parse(said);
