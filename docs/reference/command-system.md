@@ -530,8 +530,8 @@ design and the five review rounds behind it are in
   `Promise<void>` and `(shortLabel, message)`, so `apps/desktop`'s
   `GenGraphEditor.delegate()` can `await beginCheckpoint(...)` and `endCheckpoint(...)`
   there. `deleteSelected`, `duplicateSelected` and `singleUndoStep` are `async` for the
-  same reason. An `AsyncGateOp` locks input for the span, so a second gesture cannot open
-  a competing checkpoint before the first closes.
+  same reason. An `AsyncGateHandler` locks input for the span, so a second gesture cannot
+  open a competing checkpoint before the first closes.
 
 ### Commit-on-save is the journal's sibling
 

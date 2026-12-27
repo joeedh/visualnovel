@@ -732,8 +732,8 @@ diagnostics from the read and from the file itself.
   delegate's `undoStepBegin`/`undoStepEnd` open and close that checkpoint, and
   `vendor/path.ux` widens both to a real `Promise<void>` that takes the gesture's label
   and message. `send` tags its `exec` calls onto the open handle. A refused open
-  dispatches nothing, because path.ux's `AsyncGateOp` skips the gesture's callback when
-  the bracketing hook throws. A refused close can follow edits already applied
+  dispatches nothing, because path.ux's `AsyncGateHandler` skips the gesture's callback
+  when the bracketing hook throws. A refused close can follow edits already applied
   optimistically to the graph on screen, so it forces a reload the same way a refused
   write does.
 - **Node properties are bound through a data API scoped to this pane.** `defineGraphApi`
@@ -759,9 +759,9 @@ diagnostics from the read and from the file itself.
     - Every bound property is declared with `undo: false`, so path.ux's own datapath undo
       does not record a write that the app's undo stack already holds. Each property also
       carries a `uiname` and a `description`, so each row is labelled and tooltipped from
-      the declaration. `readGraphFile` restamps `uiname`, `description` and `flag` (the
-      saved form of `undo`) after a read, because nstructjs serializes a property whole
-      and a file written before those fields existed loads with them empty.
+      the declaration. `readGraphFile` restamps `uiname`, `description` and `flag` (which
+      holds `undo`) after a read, because nstructjs serializes a property whole and a file
+      written before those fields existed loads with them empty.
 - **A pane does not reload on its own write, and uses version numbers to recognise the
   writes of other panes.** A write's "echo" (the `documents:wrote` event) names the paths
   it touched and the version each now carries, and `exec`'s answer names the versions this
