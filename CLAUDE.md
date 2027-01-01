@@ -42,7 +42,7 @@ up to date with this list):
 
 ```bash
 git submodule update --init --recursive   # vendor/path.ux, and the one it carries
-pnpm install                              # Node >= 20, pnpm 10 (see packageManager)
+pnpm install                              # Node >= 24, pnpm 10 (see packageManager)
 pnpm --dir vendor/path.ux install         # path.ux has its own lockfile; the root install skips it
 pnpm check:setup                               # fails by name if either of the two is still owed
 ```
