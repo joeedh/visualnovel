@@ -18,7 +18,7 @@
 export const cdpPort = () => process.env.VN_CDP_PORT || '9222';
 export const CDP_HOST = '127.0.0.1';
 
-/** Node 22+ has a global WebSocket; the repo's floor is 20, so fall back to `ws`. */
+/** Opens a socket with Node's global WebSocket, or with `ws` on a Node that lacks one. */
 export async function connect(url) {
   const WS = globalThis.WebSocket ?? (await import('ws')).default;
   const socket = new WS(url);
