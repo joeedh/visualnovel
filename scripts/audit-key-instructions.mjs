@@ -12,8 +12,8 @@
  * never writes to it, because an unreviewed model edit landing in the file a confused new user
  * follows is the highest-consequence automated write in this repo.
  *
- * Everything that decides anything is in `apps/desktop/src/main/keyaudit.ts`, which has tests.
- * What is here is the network, the key, and the file.
+ * Everything that decides anything is in `apps/desktop/src/main/distribution/keyaudit.ts`, which
+ * has tests. What is here is the network, the key, and the file.
  *
  * Usage:
  *   node scripts/audit-key-instructions.mjs [--out key-instructions-review.md] [--model <id>]
@@ -65,7 +65,7 @@ await build({
       "export { blockText } from './apps/desktop/src/shared/markdown.js';",
       "export { parseKeyGuide } from './apps/desktop/src/shared/apikeys.js';",
       'export { AUDIT_SYSTEM, auditPrompt, hasDrift, htmlToText, pageProblem, parseReview,',
-      "  renderReview, unreadable } from './apps/desktop/src/main/keyaudit.js';",
+      "  renderReview, unreadable } from './apps/desktop/src/main/distribution/keyaudit.js';",
       "export { extractJson } from '@vn/providers';",
     ].join('\n'),
     resolveDir: root,
