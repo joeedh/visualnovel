@@ -66,8 +66,7 @@ export function pickPaneToClose(screen: VnScreen, report: (text: string) => void
       report('Nothing was closed — no pane was under the cursor.');
       return;
     }
-    collapsePane(screen, target);
-    report('Closed the pane.');
+    report(collapsePane(screen, target) ?? 'Closed the pane.');
   };
 
   screen.pushModal({

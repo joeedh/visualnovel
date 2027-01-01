@@ -249,18 +249,20 @@ function focus(screen: VnScreen, editor: EditorId): string | null {
 function close(screen: VnScreen): string | null {
   const index = paneToClose(panesOf(screen));
   if (index === NO_PANE) return 'This is the only pane — closing it would leave nothing.';
-  collapsePane(screen, index);
-  return null;
+  return collapsePane(screen, index);
 }
 
 /**
  * Collapse one pane and re-solve. Exported for the interactive picker, which chose an index the
  * author pointed at rather than the one the rules would have picked. The collapse and the settling
- * that has to follow it are the same either way.
+ * that has to follow it are the same either way. Returns null, or why path.ux kept the pane: a
+ * layout where no neighbor can take the whole space would be left with a hole.
  */
-export function collapsePane(screen: VnScreen, index: number): void {
-  screen.collapseArea((screen.sareas as ScreenArea[])[index] as ScreenArea);
+export function collapsePane(screen: VnScreen, index: number): string | null {
+  const collapsed = screen.collapseArea((screen.sareas as ScreenArea[])[index] as ScreenArea);
+  if (!collapsed) return 'This pane cannot close — no pane beside it can take its space.';
   settle(screen);
+  return null;
 }
 
 /**
