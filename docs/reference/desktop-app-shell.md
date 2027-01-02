@@ -313,24 +313,26 @@ subscribes to `onExec`, and the bridge owns both.
   Layout…; then Close Pane… and Split Area, the latter moved down from the app menu
   because it is a view act. **Both of those two are gestures rather than commands**,
   because which pane, and where the line falls, are answers only a pointer can give: Split
-  Area is path.ux's own `splitTool`, and Close Pane… is `closepane.ts`'s picker — the pane
-  under the cursor is outlined in vermilion and crossed out, a click collapses it, Escape
-  cancels. It is written in the app rather than reached for in path.ux (which has a
-  `removeAreaTool`) because this app has two rules about which pane may go — the header is
-  not a pane, and the last pane is kept — and they live in `panes.ts` as `paneClosable`. A
-  pane that may not go is still outlined, in mist and with the reason written across it,
-  since a picker that ignores the pointer is indistinguishable from a broken one.
-  `view.close` is unchanged and still collapses the _active_ pane, for the palette, the
-  agent and CDP, where there is no pointer and the active pane is the only one that can be
-  meant. A submenu is a `Menu` instance in the parent template, and it needs `.title` set
-  explicitly — `createMenu` files the title under `name` while the row a parent draws
-  reads `.title`, so without it the entry is a blank full-width strip. Entries use
-  path.ux's object form (`{name, callback, tooltip, id}`) rather than the positional
-  tuple, because every one of them must carry a tooltip and counting commas to reach the
-  fifth slot is how `recentMenu` put a project path in it by accident. The tuple has a
-  worse trap than a misplaced string: `createMenu` reads `item[5]` as the id for **any**
-  row longer than four slots, so a tooltip in slot 4 with no id in slot 5 files the
-  callback under `undefined` and the entry silently does nothing when clicked.
+  Area is path.ux's own `SplitTool`, subclassed in `splitpane.ts` so that the release of
+  the press that picked the menu row does not end it, and Close Pane… is `closepane.ts`'s
+  picker — the pane under the cursor is outlined in vermilion and crossed out, a click
+  collapses it, Escape cancels. It is written in the app rather than reached for in
+  path.ux (which has a `removeAreaTool`) because this app has two rules about which pane
+  may go — the header is not a pane, and the last pane is kept — and they live in
+  `panes.ts` as `paneClosable`. A pane that may not go is still outlined, in mist and with
+  the reason written across it, since a picker that ignores the pointer is
+  indistinguishable from a broken one. `view.close` is unchanged and still collapses the
+  _active_ pane, for the palette, the agent and CDP, where there is no pointer and the
+  active pane is the only one that can be meant. A submenu is a `Menu` instance in the
+  parent template, and it needs `.title` set explicitly — `createMenu` files the title
+  under `name` while the row a parent draws reads `.title`, so without it the entry is a
+  blank full-width strip. Entries use path.ux's object form
+  (`{name, callback, tooltip, id}`) rather than the positional tuple, because every one of
+  them must carry a tooltip and counting commas to reach the fifth slot is how
+  `recentMenu` put a project path in it by accident. The tuple has a worse trap than a
+  misplaced string: `createMenu` reads `item[5]` as the id for **any** row longer than
+  four slots, so a tooltip in slot 4 with no id in slot 5 files the callback under
+  `undefined` and the entry silently does nothing when clicked.
 - **`bridge.ts` is the only connection to main.** Every fact the shell shows is pushed in
   from `workspace:index`, the agent event stream and `command:ui`; every action leaves as
   `command:exec`, so provenance, undo and history are identical whether the header, the

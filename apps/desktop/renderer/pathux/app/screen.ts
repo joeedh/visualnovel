@@ -1,4 +1,5 @@
 import { Screen, UIBase, nstructjs } from 'pathux';
+import { PaneSplitTool } from '../panes/splitpane.js';
 
 /** The shell's screen mesh. One per window, and each area inside it shows one editor. */
 export class VnScreen extends Screen {
@@ -20,6 +21,11 @@ export class VnScreen extends Screen {
   override regenBorders() {
     super.regenBorders();
     this.onLayoutChange?.();
+  }
+
+  /** Starts the gesture behind View ▸ Split Area. */
+  override splitTool(): void {
+    new PaneSplitTool(this).start(this.ctx);
   }
 }
 

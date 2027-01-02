@@ -32,6 +32,11 @@ export default defineConfig({
       ),
       // The meta-tag half the rules modules build a tag with, which node can import too
       'pathux-meta': resolve(__dirname, '../../vendor/path.ux/scripts/core/base/ui_meta_tags.ts'),
+      // The screen's gestures, which the barrel does not export
+      'pathux-screen-tools': resolve(
+        __dirname,
+        '../../vendor/path.ux/scripts/screen/FrameManager_ops.ts',
+      ),
       // The rich text editor's markdown side and its front-matter forms. None of these are
       // reachable through the barrel, which keeps the mdast chain out of apps that do not edit
       // markdown; the same names resolve to declarations in `renderer/tsconfig.json`.
