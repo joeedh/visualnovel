@@ -462,7 +462,7 @@ rather than completing one.
   Either accept it (a second Play editor is an odd thing to want) or key the save per
   window.
 - **Mixed-DPI monitors.** path.ux's `_calcSizeKey` includes `devicePixelRatio`
-  (vendor/path.ux/scripts/screen/FrameManager.ts:622), so dragging a window between
+  (vendor/path.ux/scripts/screen/FrameManager.ts:609), so dragging a window between
   displays of different scaling ought to re-key and rescale on the update loop. Verify
   this live over CDP before claiming it. If it does not rescale, add a `setCSS` and a
   `completeUpdate` on the window's `display-changed`.
