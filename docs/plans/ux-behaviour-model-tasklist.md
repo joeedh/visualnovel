@@ -307,7 +307,7 @@ work items.
   are all done, which is what makes a bare `toolPath` string usable as identity within one
   api.
 - **The meta tags are wired into `UIBase`.** `getMeta`, `setMeta` and `ensureMeta` are
-  methods on the widget base class (`vendor/path.ux/scripts/core/ui_base.ts:1254`).
+  methods on the widget base class (`vendor/path.ux/scripts/core/ui_base.ts:1188`).
 - **`MetaTagSet.STRUCT` names a registered struct.** It declares
   `array(abstract(pathux.UXMetaTag))` over a base class with its own STRUCT, which is the
   fix the report records as owed.
