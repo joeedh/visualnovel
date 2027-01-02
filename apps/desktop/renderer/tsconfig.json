@@ -19,6 +19,7 @@
       "pathux-base-types"       : ["../dist/pathux-types/core/base/ui_base_types.d.ts"],
       "pathux-toolprop"         : ["../dist/pathux-types/path-controller/toolsys/toolprop.d.ts"],
       "pathux-meta"             : ["../dist/pathux-types/core/base/ui_meta_tags.d.ts"],
+      "pathux-screen-tools"     : ["../dist/pathux-types/screen/FrameManager_ops.d.ts"],
       "pathux-richtext-markdown": ["../dist/pathux-types/widgets/richtext/markdown.d.ts"],
       "pathux-richtext-forms"   : ["../dist/pathux-types/widgets/richtext/form_native.d.ts"],
       "pathux-richtext-zod"     : ["../dist/pathux-types/widgets/richtext/form_zod.d.ts"],
